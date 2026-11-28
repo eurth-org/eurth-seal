@@ -71,9 +71,9 @@ Cards with headings and icons, as the handbook asks: 1 Kind, 2 Matrix (shape and
 4. The site from the starter: config, mark, pages, the maker, exports, the pressing.
 5. `npm run check`, `build`, `test`, `axe`, `smoke` all passing; README, roadmap and feedback log up to date.
 
-## Not for me to decide (asked)
+## Not for me to decide (asked, and answered on 29 November 2026)
 
-- The launch date, and so `LAUNCH_AT` and the launch workflow's cron line.
-- Seal's entry in `tools.json` in `@eurth/style` (name, address, pitch, launch). Until it exists, the suite's Launch check can't pass, so CI stays red on that one check; I won't change `@eurth/style` myself.
-- The `seal` section in `@eurth/profile`. Until it is added there, Seal writes `seal` as an unknown section, which the library keeps untouched.
-- Which IIWiki infobox fields there are for a seal.
+- **The launch date:** not decided. Stijn: build it now, keep it out of the announcement, and he decides once he sees how it turns out. So `LAUNCH_AT` holds a placeholder far in the future (`2027-12-31T00:00:00+01:00`), the launch workflow has no schedule (by hand only), and nothing deploys.
+- **Seal's entry in `tools.json`:** not added yet (it would announce the tool). When it is: id `seal`, name "Seal", address https://seal.eurth.org, pitch **"Signed, sealed, delivered"**, and the launch date above. The suite's Launch check compares `LAUNCH_AT` with that entry, so it can't pass until then.
+- **The `seal` section in `@eurth/profile`:** fields agreed: `link`, `summary`, `updated`, `svg`, `kind`, `shape`, `rims`, `legend`, `device`, `wax`, `seed`. Adding it to that repository is Stijn's to approve; until it is there, Seal writes `seal` as an unknown section, which the library keeps untouched.
+- **IIWiki:** no infobox field for a seal, so the wikitext export is a plain file link with a caption: `[[File:<Nation> seal.svg|thumb|<description>]]`.
