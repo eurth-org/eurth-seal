@@ -6,12 +6,12 @@ Three parts: what comes next, what each release added (newest first), and what's
 
 ## Next
 
-**Pick up here:** the plan is written and waiting for Stijn's go-ahead, with four questions put to him: the launch date, Seal's entry in `tools.json`, the `seal` section in `@eurth/profile`, and IIWiki's infobox fields for a seal. Nothing is built yet.
+**Pick up here:** the model is done and tested (`src/seal/`, `tests/`: 108 tests). Next is step 3 of the [plan](docs/plan.md): the content (examples, glossary, guide text around the worked examples in `src/content/worked.ts`), then step 4, the site from the starter (`src/tool/` and the starter's pages are still the starter's and go then).
 
-1. Model modules and tests in `src/seal/` (step 2 of the plan).
-2. Charges from Wikimedia Commons with their credit table; examples; glossary; guide text with the worked examples (step 3).
-3. The site from the `@eurth/style` starter (step 4).
-4. All checks passing; README and feedback log (step 5).
+- The examples, the glossary and the guide (step 3).
+- The site: config, the mark, the four pages, the maker, the exports and the pressing (step 4).
+- All checks passing; README and feedback log (step 5).
+- **Waiting on Stijn:** the launch date (`LAUNCH_AT` holds a placeholder), Seal's entry in `tools.json` (pitch "Signed, sealed, delivered"), and the `seal` section in `@eurth/profile`.
 
 ## Not planned
 

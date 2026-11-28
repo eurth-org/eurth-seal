@@ -1,0 +1,23 @@
+Seal
+Copyright 2026 Eurth
+
+The code in this repository is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Not everything in it is code, and not everything is ours:
+
+- The heraldic lion in art/commons/Lion_Rampant.svg and src/seal/charges/lion.ts is by Sodacan,
+  from Wikimedia Commons, and is licensed under the Creative Commons Attribution-ShareAlike 3.0
+  Unported licence (https://creativecommons.org/licenses/by-sa/3.0/). It has been recoloured.
+  Pictures made with it are under the same licence.
+- The heraldic eagle in art/commons/ and src/seal/charges/eagle.ts is by Madboy74, from
+  Wikimedia Commons, and is in the public domain.
+- The silhouettes in art/commons/*game-icons.svg and the matching files in src/seal/charges/
+  (crown, ship, tower, castle, key, oak, anchor, fleur-de-lis, sun, wheat, scales, book, quill,
+  horse, stag, wolf, bear, trident, crossed swords, and the wax seal in the tool's mark) are by
+  Lorc and Delapouite of game-icons.net, from Wikimedia Commons, licensed under the Creative
+  Commons Attribution 3.0 Unported licence (https://creativecommons.org/licenses/by/3.0/). They
+  have been recoloured.
+- The icons in the interface are from Font Awesome Free (CC BY 4.0) and line-md (MIT), by way
+  of @eurth/style.
+
+art/commons/README.md lists every file, its author and its licence.
