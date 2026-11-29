@@ -88,7 +88,18 @@ export function pictureSvg(dataUrl: string, ratio: number, box: Box, raised: str
   const w = Math.min(box.w, box.h * ratio);
   const h = w / ratio;
   const filter = `${id}-press`;
-  const defs = `<filter id="${filter}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2126 0.7152 0.0722 0 0" result="light"/><feComposite in="light" in2="SourceAlpha" operator="in" result="lit"/><feComponentTransfer in="lit" result="cut"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer><feFlood flood-color="${raised}"/><feComposite in2="cut" operator="in"/></filter>`;
+  // Light parts of the picture stand up; so does a thin edge round its own outline, so a
+  // shield on a dark field still shows its shape. Flat: every pixel is either raised or not.
+  const defs =
+    `<filter id="${filter}" x="-0.05" y="-0.05" width="1.1" height="1.1" color-interpolation-filters="sRGB">` +
+    `<feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.2126 0.7152 0.0722 0 0" result="light"/>` +
+    `<feComposite in="light" in2="SourceAlpha" operator="in" result="lit"/>` +
+    `<feComponentTransfer in="lit" result="cut"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>` +
+    `<feMorphology in="SourceAlpha" operator="dilate" radius="2.5" result="grown"/>` +
+    `<feComposite in="grown" in2="SourceAlpha" operator="out" result="edge"/>` +
+    `<feMerge result="raised"><feMergeNode in="edge"/><feMergeNode in="cut"/></feMerge>` +
+    `<feComponentTransfer in="raised" result="flat"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>` +
+    `<feFlood flood-color="${raised}"/><feComposite in2="flat" operator="in"/></filter>`;
   const body = `<image href="${xml(dataUrl)}" x="${r2(box.cx - w / 2)}" y="${r2(box.cy - h / 2)}" width="${r2(w)}" height="${r2(h)}" preserveAspectRatio="xMidYMid meet" filter="url(#${filter})"/>${framed ? `<rect x="${r2(box.cx - w / 2)}" y="${r2(box.cy - h / 2)}" width="${r2(w)}" height="${r2(h)}" fill="none" stroke="${raised}" stroke-width="2.5"/>` : ''}`;
   return { defs, body };
 }

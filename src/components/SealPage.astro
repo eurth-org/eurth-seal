@@ -1,0 +1,35 @@
+---
+// Every page of Seal: the suite's Page, with what is the same on all of them. The mark in front
+// of the name (Lorc's wax seal in red, the Eurth yurt in its disc), and this tool's own lines of
+// the footer's "With thanks": whose drawings the mark and the figures are. Their licences ask for
+// that credit wherever they are shown, so it stands on every page.
+import { ref } from '@eurth/style/build';
+import Page from '@eurth/style/components/Page.astro';
+import ThanksItem from '@eurth/style/components/ThanksItem.astro';
+import { faFeatherPointed, faFlag, faPaw } from '@fortawesome/free-solid-svg-icons';
+import type { ComponentProps } from 'astro/types';
+import { site } from '../../eurth.config.mjs';
+import { artCredits } from '../seal/charges/credits';
+import mark from '../assets/mark.svg?raw';
+
+type Props = Omit<ComponentProps<typeof Page>, 'site'>;
+
+const out = (url: string): string => ref(url, site.host);
+const lion = artCredits.lion!;
+const eagle = artCredits.eagle!;
+const wax = artCredits.mark!;
+---
+
+<Page site={site} {...Astro.props}>
+  <Fragment slot="mark" set:html={mark} />
+  <slot />
+  <ThanksItem slot="thanks" icon={faFeatherPointed}>
+    Seal’s mark is <a href={out(wax.page)}>Lorc’s wax seal</a>, and most of its figures are silhouettes by Lorc and Delapouite: all from <a href={out('https://game-icons.net')}>game-icons.net</a> by way of
+    Wikimedia Commons, under <a href={out('https://creativecommons.org/licenses/by/3.0/')}>CC BY 3.0</a>, recoloured here.
+  </ThanksItem>
+  <ThanksItem slot="thanks" icon={faPaw}>
+    The lion is by <a href={out(lion.page)}>{lion.author}</a>, under <a href={out('https://creativecommons.org/licenses/by-sa/3.0/')}>{lion.licence}</a>, recoloured: a seal with the lion in it is under the same licence. The
+    eagle is <a href={out(eagle.page)}>{eagle.author}’s</a>, in the public domain. Both are the drawings Arms uses.
+  </ThanksItem>
+  <ThanksItem slot="thanks" icon={faFlag}>Seal takes after <a href={out('https://flag.eurth.org')} data-same-tab>Flagwright</a>, Eurth’s flag maker.</ThanksItem>
+</Page>

@@ -2,7 +2,7 @@
 // the Workers Free plan; add a Worker script only if the tool's brief says it needs one.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "eurth-starter",
+  "name": "eurth-seal",
   // The Cloudflare account that holds the eurth.org zone. Not a secret.
   "account_id": "0954ead81ed9fd06d343580d95902280",
   "compatibility_date": "2026-11-01",
@@ -16,5 +16,5 @@
   },
   // Deploying creates this custom domain, DNS record included: so only the launch workflow
   // deploys before the door, and it waits for the door's time.
-  "routes": [{ "pattern": "starter.eurth.org", "custom_domain": true }]
+  "routes": [{ "pattern": "seal.eurth.org", "custom_domain": true }]
 }

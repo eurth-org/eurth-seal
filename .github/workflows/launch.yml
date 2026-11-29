@@ -1,12 +1,13 @@
-# Opens the door: builds on the evening before, waits for the time in LAUNCH_AT, deploys.
-# Set the cron to 22:30 UTC on the day before the door (minute hour day month): this example
-# is for a door on 31 December. Run it by hand if the scheduled run hasn't started by 22:45 UTC.
-# Once the tool is live, delete this file: CI and the nightly run take over.
+# Opens the door: builds, waits for the time in LAUNCH_AT, deploys.
+# Seal's launch date isn't set yet (Stijn decides), so this has no schedule and LAUNCH_AT holds a
+# placeholder. When the date is set: put it in LAUNCH_AT and in tools.json, and add a schedule
+# for 22:30 UTC on the day before (minute hour day month), for example:
+#   schedule:
+#     - cron: '30 22 24 12 *'
+# Run it by hand if the scheduled run hasn't started by 22:45 UTC. Once live, delete this file.
 name: Launch
 
 on:
-  schedule:
-    - cron: '30 22 30 12 *'
   workflow_dispatch:
 
 jobs:

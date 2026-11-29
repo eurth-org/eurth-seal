@@ -6,13 +6,15 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'vite';
 import { site } from '../eurth.config.mjs';
 
-// The picture on the sharing image comes from the same code as the site (Vite reads TypeScript).
+// The picture on the sharing image is the starting seal, drawn by the same code as the site
+// (Vite reads TypeScript): red wax, a darker disc, the Eurth yurt.
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
 try {
-  const { plateSvg, templates } = await vite.ssrLoadModule('/src/tool/model.ts');
+  const { renderSeal } = await vite.ssrLoadModule('/src/seal/render.ts');
+  const { defaults } = await vite.ssrLoadModule('/src/seal/model.ts');
   // The tool's own mark is its favicon, its home-screen icon and the mark on its sharing image.
   const mark = readFileSync(new URL('../src/assets/mark.svg', import.meta.url), 'utf8');
-  const made = await makeImages({ logo: mark, sharing: [{ file: 'og.png', html: sharingImage({ site, mark, art: plateSvg(templates[0].plate) }) }] });
+  const made = await makeImages({ logo: mark, sharing: [{ file: 'og.png', html: sharingImage({ site, mark, art: renderSeal(defaults).svg }) }] });
   console.log(`Made ${made.map((file) => `public/${file}`).join(', ')}`);
 } finally {
   await vite.close();

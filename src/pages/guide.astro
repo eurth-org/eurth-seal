@@ -1,96 +1,321 @@
 ---
-// The guide: the subject explained well, with pictures of what it explains, sources and the day
-// it was last brought up to date. Search engines get the breadcrumb and the article's date as
-// structured data. The pictures are drawn at build time by the tool's own code, so they always
-// show what the maker would make.
-import { encodeState } from '@eurth/style';
-import { article, wikipedia } from '@eurth/style/build';
+// The guide: seals explained, with pictures drawn by the tool's own code and diagrams, sources,
+// and the day it was last brought up to date. Its worked examples are the same data
+// (src/content/worked.ts) that tests/legend.test.ts and tests/edge.test.ts check the code against.
+import { article, ref, wikipedia } from '@eurth/style/build';
 import Figure from '@eurth/style/components/Figure.astro';
 import Line from '@eurth/style/components/Line.astro';
 import Note from '@eurth/style/components/Note.astro';
-import Page from '@eurth/style/components/Page.astro';
 import PageHead from '@eurth/style/components/PageHead.astro';
 import Toc from '@eurth/style/components/Toc.astro';
 import { lineEdit } from '@eurth/style/line';
 import { site } from '../../eurth.config.mjs';
-import mark from '../assets/mark.svg?raw';
-import { compact, describe, plateSvg, type Plate } from '../tool/model';
+import SealPage from '../components/SealPage.astro';
+import { anatomy, dataUrl, matrixAndImpression, readingOrder } from '../content/diagrams';
+import { WORKED_EDGES, WORKED_LEGENDS } from '../content/worked';
+import { picture } from '../lib/pictures';
+import { describe as describeSeal } from '../seal/describe';
+import { FLOOR, MAX_SIZE, MAX_TWO_LINES, MIN_ONE_LINE } from '../seal/legend';
+import { cleanSeal, type Seal } from '../seal/model';
+import { SHAPES } from '../seal/shapes';
+import { WAX_SPILL } from '../seal/edge';
 
-const updated = '2026-11-16';
-const description = 'What makes a national motto last: keep it short, say one thing, and mean it. A short guide for worldbuilders, with real examples and sources.';
+const updated = '2026-11-29';
+const title = 'Seals: a guide for worldbuilders';
+const description = 'What seals were for, how they were made and worded, what the colour of the wax meant, and how to give your nation a great seal, a privy seal or a name seal.';
+const wiki = (page: string) => wikipedia(page, site.host);
+const out = (url: string) => ref(url, site.host);
 
-const picture = (plate: Plate) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(plateSvg(plate))}`;
-const open = (plate: Plate) => `/?d=${encodeState(compact(plate))}`;
-const short: Plate = { nation: 'Port Verity', motto: 'Steady as she goes', gravitas: 62, style: 'plain' };
-const long: Plate = { nation: 'Port Verity', motto: 'We shall endeavour to remain broadly steady, weather permitting', gravitas: 62, style: 'plain' };
-const light: Plate = { nation: 'The Loose Isles', motto: 'It seemed a good idea', gravitas: 12, style: 'plain' };
-const heavy: Plate = { nation: 'Hohenfels', motto: 'We were here first', gravitas: 96, style: 'grand' };
+const seal = (value: Partial<Seal>): Seal => cleanSeal(value);
+const head = picture(seal({ legend: 'The Great Seal of the Republic of Vantmoor', rims: ['beaded', 'line'], device: 'charge', charge: 'sun', seed: 1848 }), { document: false });
+const great = picture(seal({ legend: 'Sigillum Regis Hesperwici', rims: ['beaded', 'line'], device: 'charge', charge: 'crown', wax: 'green', seed: 1215 }), { document: false });
+const privy = picture(seal({ legend: 'Privy Seal of Calderwyn', mark: 'star', device: 'monogram', letters: 'CR', seed: 77 }), { document: false });
+const applied = picture(seal({ legend: 'Seal of Esterholt', device: 'charge', charge: 'scales', seed: 31, onDocument: true }));
+const pendant = picture(seal({ kind: 'pendant', hang: 'cords', legend: 'Sigillum Regis Hesperwici', device: 'charge', charge: 'crown', wax: 'green', seed: 1215, onDocument: true }));
+const waxes = (['red', 'green', 'beeswax', 'black'] as const).map((wax, i) => ({ wax, ...picture(seal({ legend: 'Sigillum', device: 'charge', charge: 'fleur', wax, seed: 40 + i }), { document: false }) }));
+const shortLegend = picture(seal({ legend: 'Vantmoor', device: 'charge', charge: 'sun', seed: 5 }), { document: false });
+const longLegend = picture(seal({ legend: 'Sigillum Commune Civitatis Hesperwicensis et Omnium Insularum Eiusdem', device: 'charge', charge: 'castle', seed: 5 }), { document: false });
+const relief = picture(seal({ kind: 'name', chars: '永安', carve: 'relief', seed: 618 }), { document: false });
+const intaglio = picture(seal({ kind: 'name', chars: '永安', carve: 'intaglio', seed: 618 }), { document: false });
+const stamp = picture(seal({ kind: 'stamp', shape: 'oval', legend: 'Customs · Calderwyn · Entry', rims: ['line', 'line'], device: 'charge', charge: 'anchor', ink: 'blue', seed: 2026, onDocument: true }));
+const described = seal({ kind: 'pendant', hang: 'cords', legend: 'Sigillum Regis Hesperwici et Insularum', rims: ['rope', 'line'], device: 'charge', charge: 'crown', wax: 'green', seed: 1215 });
+const worked = WORKED_LEGENDS.map((w) => ({ ...w, ...picture(seal({ legend: w.text, shape: w.shape, device: 'none', seed: 3 }), { document: false }) }));
+const edges = WORKED_EDGES.map((e) => ({ ...e, ...picture(seal({ device: 'none', rims: ['line'], seed: e.seed }), { document: false }) }));
+const shapeName = (id: string) => (SHAPES.find((s) => s.id === id)?.name ?? id).toLowerCase();
+
+const parts = anatomy();
+const matrix = matrixAndImpression();
+const order = readingOrder();
+
 const sections = [
-  { id: 'short', label: 'Keep it short' },
-  { id: 'one-thing', label: 'Say one thing' },
-  { id: 'language', label: 'Choose the language on purpose' },
-  { id: 'weight', label: 'Decide how heavily it is meant' },
+  { id: 'for', label: 'What a seal is for' },
+  { id: 'great-privy-signet', label: 'Great seals, privy seals and signets' },
+  { id: 'matrix', label: 'Matrix and impression' },
+  { id: 'applied-pendant', label: 'Applied and pendant seals' },
+  { id: 'wax', label: 'What the colour of the wax meant' },
+  { id: 'legends', label: 'How legends are worded' },
+  { id: 'bullae', label: 'Lead and gold bullae' },
+  { id: 'name-seals', label: 'Name seals in East Asia' },
+  { id: 'modern', label: 'Modern seals, stamps and embossers' },
+  { id: 'describe', label: 'How to describe a seal in words' },
+  { id: 'how-seal-works', label: 'How Seal fits a legend and spreads the wax' },
   { id: 'sources', label: 'Sources' },
 ];
 ---
 
-<Page
-  site={site}
-  title="How to write a national motto"
-  description={description}
-  crumbs={[{ name: 'Guide', path: '/guide/' }]}
-  jsonld={[article(site, { headline: 'How to write a national motto', path: '/guide/', description, updated })]}
->
-  <!-- The tool's own mark in front of its name: an original drawing that carries the Eurth yurt. -->
-  <Fragment slot="mark" set:html={mark} />
-  <PageHead site={site} kicker="Guide" title="How to write a national motto" updated={updated} lead="A motto is the shortest thing a country says about itself. The good ones are three or four words that have outlived the governments that chose them.">
-    <img slot="art" src={picture(heavy)} alt={describe(heavy)} width="1200" height="630" />
+<SealPage {title} {description} crumbs={[{ name: 'Guide', path: '/guide/' }]} jsonld={[article(site, { headline: title, path: '/guide/', description, updated })]}>
+  <PageHead site={site} kicker="Guide" {title} {updated} lead="A seal does two jobs: it proves a document is real, and it closes it. For a thousand years that made it the most official thing a state could put its name to.">
+    <img slot="art" src={head.src} alt={head.alt} width={head.width} height={head.height} />
   </PageHead>
 
   <div class="eu-article">
     <article class="eu-prose">
-      <h2 id="short">Keep it short</h2>
+      <h2 id="for">What a seal is for</h2>
       <p>
-        Most national mottos are under six words. France manages three: <i lang="fr">Liberté, égalité, fraternité</i>. A motto has to fit on a coin, a seal and
-        a schoolroom wall; if yours needs a comma and a subordinate clause, it is a mission statement.
+        Before signatures counted for much, a seal was how a document said who it came from. Pressing an engraved die into soft wax left a mark only the holder of that die could
+        make, so a seal on a charter meant: this is genuine, and I stand behind it. A forged seal was a serious crime, and a lost one a disaster.
+      </p>
+      <p>
+        The second job is closing. A letter folded and sealed shut can’t be read without breaking the seal, so the reader knows nobody else has. English chanceries named the two
+        kinds of letter after it: <a href="/glossary/#letters-patent">letters patent</a>, open for anyone to see, with the seal hanging at the foot, and
+        <a href="/glossary/#letters-close">letters close</a>, sealed shut for one reader.
       </p>
       <div class="eu-figures">
-        <Figure caption="Four words. It fits a coin." verdict="good">
-          <a href={open(short)}><img src={picture(short)} alt={describe(short)} width="1200" height="630" loading="lazy" /></a>
-        </Figure>
-        <Figure caption="Nine words and a comma: it runs off the plate." verdict="bad">
-          <a href={open(long)}><img src={picture(long)} alt={describe(long)} width="1200" height="630" loading="lazy" /></a>
+        <Figure caption="The parts of a seal: Seal draws every one of them.">
+          <img src={dataUrl(parts.svg)} alt={parts.alt} width={parts.width} height={parts.height} loading="lazy" />
         </Figure>
       </div>
-      <Note>Every picture here opens in the maker, so you can change it and see for yourself.</Note>
 
-      <h2 id="one-thing">Say one thing</h2>
+      <h2 id="great-privy-signet">Great seals, privy seals and signets</h2>
       <p>
-        A motto names what holds the country together: unity, faith, freedom, endurance. Belgium's <i lang="fr">L'union fait la force</i> ("unity makes strength")
-        is one idea, and a telling one for a country of several languages. Pick the tension your nation lives with, and take a side.
+        A kingdom rarely had only one seal. The <a href="/glossary/#great-seal">great seal</a> was the largest and grandest, kept by the chancellor and used for the most solemn acts: laws,
+        treaties, charters, commissions. It was slow and formal, so rulers kept smaller seals closer to hand. The <a href="/glossary/#privy-seal">privy seal</a> was the ruler’s own, for
+        letters and everyday orders; the <a href="/glossary/#signet">signet</a>, smaller still and often set in a ring, was kept by the ruler or a secretary.
       </p>
-
-      <h2 id="language">Choose the language on purpose</h2>
       <p>
-        Latin lends age; a living language lends ownership; an old local language lends roots. Whichever you choose tells readers who the motto is for.
-        The <a href="/glossary/">glossary</a> explains the terms.
+        In late medieval England the three worked as a chain: an order under the signet moved the keeper of the privy seal, and a writ under the privy seal moved the chancery to use the
+        great seal. When a ruler died or a new great seal was made, the old matrix was broken or defaced so it could never be used again. In Britain the monarch still does this with a
+        tap of a hammer, a ceremony called damasking.
       </p>
-
-      <h2 id="weight">Decide how heavily it is meant</h2>
-      <p>The same words read differently on a thin frame and a thick one. Gravitas is that weight: how solemnly the nation means what it says.</p>
       <div class="eu-figures">
-        <Figure caption="Gravitas 12: lightly held. A young federation that hasn't quite decided.">
-          <a href={open(light)}><img src={picture(light)} alt={describe(light)} width="1200" height="630" loading="lazy" /></a>
+        <Figure caption="A great seal: large, with a long legend and a royal device.">
+          <a href={great.href}><img src={great.src} alt={great.alt} width={great.width} height={great.height} loading="lazy" /></a>
         </Figure>
-        <Figure caption="Gravitas 96, in the grand style: carved in granite.">
-          <a href={open(heavy)}><img src={picture(heavy)} alt={describe(heavy)} width="1200" height="630" loading="lazy" /></a>
+        <Figure caption="A privy seal: smaller and plainer, here with the ruler’s cipher.">
+          <a href={privy.href}><img src={privy.src} alt={privy.alt} width={privy.width} height={privy.height} loading="lazy" /></a>
         </Figure>
+      </div>
+      <Note>Every seal on this page opens in the maker, so you can change it and see for yourself.</Note>
+
+      <h2 id="matrix">Matrix and impression</h2>
+      <p>
+        The engraved object is the <a href="/glossary/#matrix">matrix</a>: a die of bronze, silver, lead or stone, sometimes with a handle, sometimes a ring. It is cut
+        <a href="/glossary/#intaglio">in intaglio</a> and in mirror image, so that the <a href="/glossary/#impression">impression</a> it leaves stands up in
+        <a href="/glossary/#relief">relief</a> and reads the right way round. What survives in archives is mostly impressions; matrices were guarded, and destroyed when their owner died.
+      </p>
+      <p>
+        Great seals were often <a href="/glossary/#double-sided-seal">double-sided</a>: the wax was pressed between two matrices at once. English kings showed themselves enthroned
+        on the <a href="/glossary/#obverse">obverse</a> and on horseback on the <a href="/glossary/#reverse">reverse</a>. A smaller <a href="/glossary/#counterseal">counterseal</a>
+        pressed into the back did the same job for those whose main seal was single.
+      </p>
+      <div class="eu-figures">
+        <Figure caption="The matrix is cut backwards; the impression reads true.">
+          <img src={dataUrl(matrix.svg)} alt={matrix.alt} width={matrix.width} height={matrix.height} loading="lazy" />
+        </Figure>
+      </div>
+
+      <h2 id="applied-pendant">Applied and pendant seals</h2>
+      <p>
+        An <a href="/glossary/#applied-seal">applied seal</a> is pressed straight onto the face of the document, as wax on a letter is. A
+        <a href="/glossary/#pendant-seal">pendant seal</a> hangs below it: the foot of the parchment is folded up into a <a href="/glossary/#plica">plica</a>, slits are cut through
+        both layers, and a <a href="/glossary/#tag">tag</a> of parchment, a pair of silk cords or a ribbon is threaded through and sealed at its end. A pendant seal can be double-sided,
+        and a charter can carry a whole row of them, one for each party.
+      </p>
+      <div class="eu-figures">
+        <Figure caption="Applied: pressed onto the page beside the signature.">
+          <a href={applied.href}><img src={applied.src} alt={applied.alt} width={applied.width} height={applied.height} loading="lazy" /></a>
+        </Figure>
+        <Figure caption="Pendant: hanging on silk cords through the folded foot.">
+          <a href={pendant.href}><img src={pendant.src} alt={pendant.alt} width={pendant.width} height={pendant.height} loading="lazy" /></a>
+        </Figure>
+      </div>
+
+      <h2 id="wax">What the colour of the wax meant</h2>
+      <p>
+        Most medieval seals are in plain beeswax, which ages to brown, or in wax coloured red with vermilion or green with verdigris. In some chanceries the colour carried meaning:
+      </p>
+      <ul>
+        <li><strong>France:</strong> the royal chancery sealed grants meant to last forever in green wax on red and green silk laces, and acts of passing effect in yellow wax on a parchment tag.</li>
+        <li><strong>England:</strong> the Exchequer’s seal was in green wax, so much so that the fines and dues it sent out to be collected were known as the green wax.</li>
+        <li><strong>The Holy Roman Empire:</strong> red wax was costly and grand, and sealing in it became a privilege the emperor granted to towns and lords.</li>
+        <li><strong>Later centuries:</strong> black wax for letters of mourning; gold and other colours for ceremony and taste.</li>
+      </ul>
+      <p>
+        For your own nation, pick a meaning and keep to it: green for what is granted forever, red for the head of state, black for a court in mourning. The maker gives each colour two
+        tones, the spread wax and the field the matrix pressed down, and never a gradient: the pressed look comes from the pair.
+      </p>
+      <div class="eu-figures">
+        {
+          waxes.map((w) => (
+            <Figure caption={`${w.wax === 'beeswax' ? 'Natural beeswax' : `${w.wax[0]!.toUpperCase()}${w.wax.slice(1)} wax`}.`}>
+              <a href={w.href}><img src={w.src} alt={w.alt} width={w.width} height={w.height} loading="lazy" /></a>
+            </Figure>
+          ))
+        }
+      </div>
+
+      <h2 id="legends">How legends are worded</h2>
+      <p>
+        The <a href="/glossary/#legend">legend</a> runs round the rim and says whose seal it is. It usually starts at the top after a small
+        <a href="/glossary/#initial-cross">initial cross</a>, which marks where to begin, and reads clockwise all the way round, upside down at the bottom. Medieval legends are
+        nearly always Latin and in capitals, often with V for U and full stops or colons between words:
+      </p>
+      <ul>
+        <li><strong>Whose seal:</strong> SIGILLVM (“the seal of”), often cut short to S’, then the owner in the genitive: SIGILLVM IOHANNIS (“the seal of John”).</li>
+        <li><strong>A community:</strong> SIGILLVM COMMVNE for the common seal of a town, a guild or a chapter.</li>
+        <li><strong>A ruler:</strong> name and style, as on coins: “by the grace of God, king of …”, DEI GRATIA REX.</li>
+        <li><strong>A counterseal:</strong> SECRETVM (“private”), or a short motto.</li>
+        <li><strong>Modern states:</strong> their own language and no abbreviations: THE GREAT SEAL OF THE STATE OF …, SEAL OF THE DEPARTMENT OF ….</li>
+      </ul>
+      <p>
+        Keep it to what you would say aloud. A short legend can be spread right round the ring; a long one gets small, and the maker gives it a second, inner line rather than make it
+        unreadable.
+      </p>
+      <div class="eu-figures">
+        <Figure caption="Short: large letters, spread round the ring.">
+          <a href={shortLegend.href}><img src={shortLegend.src} alt={shortLegend.alt} width={shortLegend.width} height={shortLegend.height} loading="lazy" /></a>
+        </Figure>
+        <Figure caption="Long: a second, inner line.">
+          <a href={longLegend.href}><img src={longLegend.src} alt={longLegend.alt} width={longLegend.width} height={longLegend.height} loading="lazy" /></a>
+        </Figure>
+      </div>
+
+      <h2 id="bullae">Lead and gold bullae</h2>
+      <p>
+        Where wax would melt or crumble, rulers used metal. A <a href="/glossary/#bulla">bulla</a> is a disc of lead or gold squeezed between two dies, with the cord already running
+        through it, so it can’t be taken off without cutting the cord. The popes sealed in lead, with the heads of Saints Peter and Paul on one face and the pope’s name on the other:
+        their letters are called bulls after the seal. Grants hung on cords of red and yellow silk; letters of justice on cords of hemp.
+      </p>
+      <p>
+        Byzantine emperors sealed their grandest grants in gold, and so did a few Western emperors: the Golden Bull of 1356, which settled how the Holy Roman Emperor was elected, is
+        named for its gold seal.
+      </p>
+
+      <h2 id="name-seals">Name seals in East Asia</h2>
+      <p>
+        In China, Japan and Korea a seal is used as a signature is in Europe. A <a href="/glossary/#name-seal">name seal</a> is a small block of stone, wood or horn, often square,
+        carved with a name, and printed in red <a href="/glossary/#seal-paste">seal paste</a>. The characters are usually in <a href="/glossary/#seal-script">seal script</a>, an
+        old style of writing kept for seals long after it went out of other use, and they read top to bottom, the right column first.
+      </p>
+      <p>
+        There are two ways to carve one. In <a href="/glossary/#zhuwen" lang="zh-Latn">zhuwen</a> (“red characters”) the characters stand up and print red on the bare paper; in
+        <a href="/glossary/#baiwen" lang="zh-Latn">baiwen</a> (“white characters”) they are cut in and show as paper inside the red. Officials, artists and collectors all used seals;
+        a painting may carry the seals of everyone who owned it. In Japan a registered seal, the jitsuin, still signs contracts and the purchase of a house.
+      </p>
+      <div class="eu-figures">
+        <Figure caption="Zhuwen: red characters. 永安, “eternal peace”.">
+          <a href={relief.href}><img src={relief.src} alt={relief.alt} width={relief.width} height={relief.height} loading="lazy" /></a>
+        </Figure>
+        <Figure caption="Baiwen: the same characters cut out of the red.">
+          <a href={intaglio.href}><img src={intaglio.src} alt={intaglio.alt} width={intaglio.width} height={intaglio.height} loading="lazy" /></a>
+        </Figure>
+      </div>
+      <div class="eu-figures">
+        <Figure caption="Four characters are read in two columns, the right one first.">
+          <img src={dataUrl(order.svg)} alt={order.alt} width={order.width} height={order.height} loading="lazy" />
+        </Figure>
+      </div>
+      <Note>The maker sets a name seal’s characters in your device’s own fonts, so Chinese, Japanese and Korean characters show wherever the device has them, but not in seal script.</Note>
+
+      <h2 id="modern">Modern seals, stamps and embossers</h2>
+      <p>
+        States still keep great seals. The Great Seal of the United States, adopted in 1782, is impressed on treaties and commissions; Britain’s is kept by the Lord Chancellor. Most
+        modern seals leave no wax at all. An <a href="/glossary/#embosser">embosser</a> presses the paper between a die and a counter-die, raising the seal in the sheet itself: notaries
+        and companies use them, and many states do too.
+      </p>
+      <p>
+        For everyday paperwork the seal became the <a href="/glossary/#rubber-stamp">rubber stamp</a>. Vulcanised rubber made it cheap to cut a stamp with a legend and a device, and
+        from the 1860s offices stamped in ink what they once sealed in wax: received, paid, approved. An ink stamp is one colour, and never prints quite evenly, which is why Seal can give
+        one a worn look.
+      </p>
+      <div class="eu-figures">
+        <Figure caption="A customs stamp, a little crooked over the signature, as they always are.">
+          <a href={stamp.href}><img src={stamp.src} alt={stamp.alt} width={stamp.width} height={stamp.height} loading="lazy" /></a>
+        </Figure>
+      </div>
+
+      <h2 id="describe">How to describe a seal in words</h2>
+      <p>
+        Archivists describe a seal in a fixed order, so that a reader can picture it without seeing it: first the kind and shape, its size and the colour of the wax, and how it is
+        attached; then the device; then the legend, copied letter for letter, with shortened words written out in brackets; then the reverse, if there is one. For example:
+      </p>
+      <blockquote>
+        <p>Round, 80 mm. Green wax, on red and green silk cords. A crown. Legend: ✠ SIGILLVM REGIS HESPERWICI ET INSVLARVM (“the seal of the king of Hesperwick and the islands”).</p>
+      </blockquote>
+      <p>
+        Seal writes the same thing for every seal you make, for screen readers and for “Copy description”. For the seal above it says: <q>{describeSeal(described)}</q>
+      </p>
+
+      <h2 id="how-seal-works">How Seal fits a legend and spreads the wax</h2>
+      <p>
+        Seal draws every seal in a frame of 400 by 400 units. The legend is measured in ems, the width of its letters at size 1, from the widths of bold capitals. It is set on one line
+        if it can be at {MIN_ONE_LINE} units or larger, with its letters a seventh of an em apart; never larger than {MAX_SIZE}; a short legend at {MAX_SIZE} has its letters spread up
+        to half an em apart to fill the ring. Below {MIN_ONE_LINE} it takes a second, inner line, split between words where both lines fill most evenly, at up to {MAX_TWO_LINES}; and
+        nothing is ever smaller than {FLOOR}. These are the worked examples the tests check:
+      </p>
+      <div class="eu-scroll">
+        <table>
+          <thead><tr><th scope="col">Legend</th><th scope="col">Shape</th><th scope="col">Width</th><th scope="col">Size</th><th scope="col">Spacing</th><th scope="col">Lines</th></tr></thead>
+          <tbody>
+            {
+              worked.map((w) => (
+                <tr>
+                  <td>{w.text}</td>
+                  <td>{shapeName(w.shape)}</td>
+                  <td class="eu-data">{w.width.toFixed(1)} em</td>
+                  <td class="eu-data">{w.size.toFixed(1)}</td>
+                  <td class="eu-data">{w.spacing.toFixed(1)}</td>
+                  <td class="eu-data">{w.lines.length}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="eu-figures">
+        {
+          worked.map((w) => (
+            <Figure caption={w.note}>
+              <a href={w.href}><img src={w.src} alt={w.alt} width={w.width} height={w.height} loading="lazy" /></a>
+            </Figure>
+          ))
+        }
+      </div>
+      <p>
+        The wax edge comes from the seed. In each of 96 directions round the matrix, the wax spills past it by between {WAX_SPILL.min} and {WAX_SPILL.max} units, following a few slow
+        waves whose strengths and starting points the seed decides; then one to three runs of wax reach up to {WAX_SPILL.run} units further. A smooth curve joins the points. The same
+        seed always makes the same edge, and the tests check that it never cuts into the matrix or leaves the frame.
+      </p>
+      <div class="eu-figures">
+        {
+          edges.map((e) => (
+            <Figure caption={`Seed ${e.seed}: spills from ${e.least.toFixed(1)} to ${e.most.toFixed(1)} units. ${e.note}`}>
+              <a href={e.href}><img src={e.src} alt={e.alt} width={e.width} height={e.height} loading="lazy" /></a>
+            </Figure>
+          ))
+        }
       </div>
 
       <h2 id="sources">Sources</h2>
       <ul>
-        <li><a href={wikipedia('List of national mottos', site.host)}>List of national mottos</a>, Wikipedia.</li>
-        <li><a href={wikipedia('Motto', site.host)}>Motto</a>, Wikipedia: origins in heraldry.</li>
+        <li>P. D. A. Harvey and Andrew McGuinness, <cite>A Guide to British Medieval Seals</cite> (British Library and Public Record Office, 1996).</li>
+        <li>Noël Adams, John Cherry and James Robinson (eds), <cite>Good Impressions: Image and Authority in Medieval Seals</cite> (British Museum, 2008).</li>
+        <li>Brigitte Miriam Bedos-Rezak, <cite>When Ego Was Imago: Signs of Identity in the Middle Ages</cite> (Brill, 2011).</li>
+        <li><a href={out('https://www.nationalarchives.gov.uk/help-with-your-research/research-guides/seals/')}>Seals</a>, a research guide by The National Archives (UK).</li>
+        <li>Wikipedia: <a href={wiki('Seal (emblem)')}>Seal (emblem)</a>, <a href={wiki('Sigillography')}>Sigillography</a>, <a href={wiki('Great Seal of the Realm')}>Great Seal of the Realm</a>, <a href={wiki('Lord Privy Seal')}>Lord Privy Seal</a>, <a href={wiki('Letters patent')}>Letters patent</a>, <a href={wiki('Sealing wax')}>Sealing wax</a>.</li>
+        <li>Wikipedia: <a href={wiki('Bulla (seal)')}>Bulla (seal)</a>, <a href={wiki('Papal bull')}>Papal bull</a>, <a href={wiki('Golden Bull of 1356')}>Golden Bull of 1356</a>.</li>
+        <li>Wikipedia: <a href={wiki('Seal (East Asia)')}>Seal (East Asia)</a>, <a href={wiki('Seal script')}>Seal script</a>.</li>
+        <li>Wikipedia: <a href={wiki('Great Seal of the United States')}>Great Seal of the United States</a>, <a href={wiki('Rubber stamp')}>Rubber stamp</a>.</li>
       </ul>
     </article>
     <Toc items={sections} />
@@ -98,9 +323,9 @@ const sections = [
 
   <div class="eu-next">
     <div class="eu-next-words">
-      <h2>Try it</h2>
-      <p>Open the maker, or start from one of the <a href="/templates/">templates</a>. When the plate looks right, give it a country: <a href="https://eurth.org">Eurth</a> has a world for it to live in.</p>
+      <h2>Press one</h2>
+      <p>Open the maker, or start from one of the <a href="/examples/">examples</a>. When the seal looks right, give it a country to seal for: <a href="https://eurth.org">Eurth</a> has a world for it.</p>
     </div>
     <a class="eu-btn eu-btn--primary" href="/"><Line icon={lineEdit} /> Open the maker</a>
   </div>
-</Page>
+</SealPage>

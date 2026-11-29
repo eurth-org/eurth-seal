@@ -2,28 +2,25 @@
 // The maker, and under it what search engines and newcomers both want: what it is, how to use
 // it, and answers to the usual questions (also given to search engines as structured data).
 import { faqPage, webApplication } from '@eurth/style/build';
-import { faCodeBranch } from '@fortawesome/free-solid-svg-icons';
-import Page from '@eurth/style/components/Page.astro';
-import ThanksItem from '@eurth/style/components/ThanksItem.astro';
 import { site } from '../../eurth.config.mjs';
-import mark from '../assets/mark.svg?raw';
-import Maker from '../tool/Maker.svelte';
+import SealPage from '../components/SealPage.astro';
+import Maker from '../ui/Maker.svelte';
 
 const faq = [
-  { q: 'Is Starter free?', a: 'Yes. There is no account, no watermark and no paid tier. It is made by the Eurth worldbuilding community for anyone who needs it.' },
-  { q: 'Where is my plate saved?', a: 'In its link. The link holds the whole design, so copying the link is saving it. You can also download the picture, or save your nation as a profile file that the other Eurth tools can read. Nothing is kept in your browser or on a server.' },
+  { q: 'Is Seal free?', a: 'Yes. There is no account, no watermark and no paid tier. It is made by the Eurth worldbuilding community for anyone who needs a seal.' },
+  { q: 'Where is my seal saved?', a: 'In its link. The link holds the whole seal, its wax edge included, so copying the link is saving it. You can also download the picture, or save your nation as a profile file that brings the seal back here for editing and carries it to the other Eurth tools. Nothing is kept in your browser or on a server.' },
+  { q: 'Can I use the pictures I make?', a: 'Yes, for anything. A seal with a figure in it carries that figure’s credit inside the picture: keep it there. A seal with the lion is under CC BY-SA 3.0, so share it on the same terms.' },
+  { q: 'Why does my seal change when I press again?', a: 'Pressing again makes a new seed, and the seed decides where the wax runs. The same seed always makes the same edge, so a link brings back the seal you chose, not a new one.' },
   { q: 'Does it work offline, and on a phone?', a: 'Yes to both. After the first visit the site keeps a copy of itself on your device and opens without a connection.' },
 ];
 ---
 
-<Page site={site} jsonld={[webApplication(site, { featureList: ['Motto plates', 'Link that holds the design', 'SVG and PNG downloads', 'Nation profile file'] }), faqPage(faq)]}>
-  <!-- The tool's own mark in front of its name: an original drawing that carries the Eurth yurt. -->
-  <Fragment slot="mark" set:html={mark} />
+<SealPage jsonld={[webApplication(site, { featureList: ['Wax seals, pendant seals, ink stamps and name seals', 'A legend that fits itself round the rim', 'A wax edge made from a seed', 'Arms or flag from the nation profile', 'SVG, PNG and WebP downloads', 'Wikitext for IIWiki'] }), faqPage(faq)]}>
   <div class="eu-stack">
     <header class="eu-stack intro">
-      <p class="eu-kicker">Starter, by Eurth</p>
-      <h1>A motto plate for your nation</h1>
-      <p class="eu-lead">Name your nation, give it a motto, decide how seriously it means it. Free, in your browser, no account needed.</p>
+      <p class="eu-kicker">Seal, by Eurth</p>
+      <h1>A seal for your nation</h1>
+      <p class="eu-lead">Press a wax seal, hang it from a ribbon, or stamp it in ink: for a state, a house or an office. Free, in your browser, no account needed.</p>
     </header>
 
     <!-- client:load draws the maker as real HTML first, then wakes it up. -->
@@ -32,11 +29,12 @@ const faq = [
     <section class="eu-prose">
       <h2>How it works</h2>
       <ol>
-        <li>Type your nation's name and its motto, or press Random and edit what comes out.</li>
-        <li>Set the gravitas: how solemnly the motto is meant. The frame thickens with it.</li>
-        <li>Copy the link, the picture or the description, or share it with the Eurth forum.</li>
+        <li>Choose a kind: a wax seal, a pendant seal, an ink stamp, or a square name seal in red paste.</li>
+        <li>Give the matrix a shape and its rims, write the legend, and choose what goes in the middle: a monogram, a figure, or your nation’s arms or flag.</li>
+        <li>Choose the wax and press again until the edge is right. Switch on “On a document” to see it at the foot of a page.</li>
+        <li>Copy the link, download the picture, or save your nation’s profile file.</li>
       </ol>
-      <p>New to mottos? The <a href="/guide/">guide</a> explains what makes one last, the <a href="/glossary/">glossary</a> has the words, and the <a href="/templates/">templates</a> give you somewhere to start.</p>
+      <p>New to seals? The <a href="/guide/">guide</a> explains what they were for and how to word a legend, the <a href="/glossary/">glossary</a> has the words, and the <a href="/examples/">examples</a> give you somewhere to start.</p>
 
       <h2>Questions</h2>
       <dl>
@@ -51,10 +49,7 @@ const faq = [
       </dl>
     </section>
   </div>
-
-  <!-- The tool's own line of the footer's "With thanks": who inspired it, whose work it stands on. -->
-  <ThanksItem slot="thanks" icon={faCodeBranch}>Starter is the template every Eurth tool begins from; it takes after Flagwright and Governmint.</ThanksItem>
-</Page>
+</SealPage>
 
 <style>
   .intro {

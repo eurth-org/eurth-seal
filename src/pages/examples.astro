@@ -1,0 +1,46 @@
+---
+// Examples: seals for fictional states, houses and offices, each a tile that opens in the
+// maker. The pictures and links are made at build time with the maker's own code, so they can
+// never drift apart.
+import Line from '@eurth/style/components/Line.astro';
+import PageHead from '@eurth/style/components/PageHead.astro';
+import { lineArrowRight } from '@eurth/style/line';
+import { site } from '../../eurth.config.mjs';
+import SealPage from '../components/SealPage.astro';
+import { EXAMPLES } from '../content/examples';
+import { picture } from '../lib/pictures';
+
+const tiles = EXAMPLES.map((e) => ({ ...e, picture: picture(e.seal, { document: false }) }));
+const head = picture(EXAMPLES[0]!.seal);
+---
+
+<SealPage
+  title="Example seals"
+  description="Eighteen seals for fictional states, houses and offices to start from: great seals and privy seals, pendant charters, customs stamps and East Asian name seals."
+  crumbs={[{ name: 'Examples', path: '/examples/' }]}
+>
+  <PageHead site={site} kicker="Examples" title="Example seals">
+    <Fragment slot="lead">Seals for states, houses and offices that don’t exist yet. Open one in the <a href="/">maker</a> and make it yours; the <a href="/guide/">guide</a> says how real ones were made and worded.</Fragment>
+    <img slot="art" src={head.src} alt={head.alt} width={head.width} height={head.height} />
+  </PageHead>
+  <ul class="eu-gallery">
+    {
+      tiles.map((t) => (
+        <li id={t.id}>
+          <a class="eu-tile" href={t.picture.href}>
+            <div class="eu-tile-art">
+              <img src={t.picture.src} alt={t.picture.alt} width={t.picture.width} height={t.picture.height} loading="lazy" />
+            </div>
+            <div class="eu-tile-words">
+              <h2>{t.name}</h2>
+              <p>{t.note}</p>
+              <span class="eu-tile-go">
+                Open in the maker <Line icon={lineArrowRight} />
+              </span>
+            </div>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</SealPage>

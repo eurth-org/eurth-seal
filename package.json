@@ -1,9 +1,9 @@
 {
-  "name": "eurth-starter",
+  "name": "eurth-seal",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Starter: the smallest Eurth tool that passes every check. Copy it to begin a new tool.",
+  "description": "Seal: wax seals and official stamps for fictional states, houses and offices. One of Eurth's free worldbuilding tools.",
   "engines": {
     "node": ">=22"
   },

@@ -176,18 +176,18 @@ export function sealParts(seal: Seal, options: RenderOptions = {}): { defs: stri
     const y = CENTRE[1] - s / 2;
     const wear = wearMask(id, seal, 'square');
     if (seal.carve === 'relief') {
-      const body = `<g${wear.attr}><rect x="${r2(x + 6)}" y="${r2(y + 6)}" width="${r2(s - 12)}" height="${r2(s - 12)}" fill="none" stroke="${PASTE.ink}" stroke-width="12"/>${nameChars(seal.chars, { x: x + 22, y: y + 22, s: s - 44 }, PASTE.ink)}</g>`;
+      const body = `<g class="seal-matrix"${wear.attr}><rect x="${r2(x + 6)}" y="${r2(y + 6)}" width="${r2(s - 12)}" height="${r2(s - 12)}" fill="none" stroke="${PASTE.ink}" stroke-width="12"/>${nameChars(seal.chars, { x: x + 22, y: y + 22, s: s - 44 }, PASTE.ink)}</g>`;
       return { defs: wear.defs, body };
     }
     const cut = `${id}-cut`;
     const defs = `${wear.defs}<mask id="${cut}" maskUnits="userSpaceOnUse" x="0" y="0" width="${FRAME}" height="${FRAME}"><rect width="${FRAME}" height="${FRAME}" fill="#fff"/>${nameChars(seal.chars, { x: x + 20, y: y + 20, s: s - 40 }, '#000')}</mask>`;
-    return { defs, body: `<g${wear.attr}><rect x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" fill="${PASTE.ink}" mask="url(#${cut})"/></g>` };
+    return { defs, body: `<g class="seal-matrix"${wear.attr}><rect x="${r2(x)}" y="${r2(y)}" width="${r2(s)}" height="${r2(s)}" fill="${PASTE.ink}" mask="url(#${cut})"/></g>` };
   }
   if (seal.kind === 'stamp') {
     const ink = inkOf(seal.ink).ink;
     const f = face(seal, l, ink, ink, id, art);
     const wear = wearMask(id, seal, l.shape);
-    return { defs: f.defs + wear.defs, body: `<g${wear.attr}>${f.body}</g>` };
+    return { defs: f.defs + wear.defs, body: `<g class="seal-matrix"${wear.attr}>${f.body}</g>` };
   }
   const wax = waxOf(seal.wax);
   const edge = waxEdge(l.shape, seal.seed, seal.kind === 'pendant' ? PENDANT_SPILL : WAX_SPILL);
