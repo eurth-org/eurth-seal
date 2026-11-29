@@ -4,3 +4,8 @@ Every numbered point from the reviews, and the release that did it. The releases
 
 | # | Asked for | Done |
 | --- | --- | --- |
+| 1 | The starting picture, from the mock-up board ("Signed and sealed"): red wax with an uneven edge, a darker disc, the yurt in it (Stijn, 29 November 2026). | 0.1.0: the starting seal and the mark. The mock-up is kept in `docs/mockup-signed-and-sealed.png`. |
+| 2 | Build now, keep Seal out of the announcement, launch date later (Stijn, 29 November 2026). | 0.1.0: placeholder `LAUNCH_AT`, no launch schedule, not in `tools.json`. |
+| 3 | Pitch "Signed, sealed, delivered" (Stijn, 29 November 2026). | 0.1.0: the tagline; the pitch for `tools.json` when Seal is added. |
+| 4 | The `seal` profile section with `svg` (Stijn, 29 November 2026). | 0.1.0: written by Seal; the schema change to `@eurth/profile` waits for Stijn. |
+| 5 | IIWiki has no seal field: a plain file link with a caption (Stijn, 29 November 2026). | 0.1.0: the wikitext export. |
