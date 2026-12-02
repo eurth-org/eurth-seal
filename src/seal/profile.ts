@@ -4,42 +4,25 @@
  * was.
  *
  * The `seal` section (fields agreed with Stijn on 29 November 2026): link, summary, updated, svg,
- * kind, shape, rims, legend, device, wax and seed. Until `seal` is added to @eurth/profile it is
- * an unknown section there, which the library keeps untouched. The link is what brings a seal
- * back for editing; the other fields are for tools that only want to read about it.
+ * kind, shape, rims, legend, device, wax and seed, in @eurth/profile since 1.1.0. The link is
+ * what brings a seal back for editing; the other fields are for tools that only want to read
+ * about it.
  */
 import { createProfile, getSection, setSection, svgDataUrl, type EurthProfile } from '@eurth/profile';
 import { sealFromLink } from './link';
 import { cleanSeal, type Seal } from './model';
 import type { ProfileArt } from './render';
 
-export const SECTION = 'seal';
+export const SECTION = 'seal' as const;
 
-export interface SealDevice {
-  type: Seal['device'];
-  letters?: string;
-  charge?: string;
-}
-
-export interface SealSection {
-  link?: string;
-  summary?: string;
-  updated?: string;
-  svg?: string;
-  kind?: Seal['kind'];
-  shape?: Seal['shape'];
-  rims?: Seal['rims'];
-  legend?: string;
-  device?: SealDevice;
-  /** The colour: a wax for wax and pendant seals, an ink for stamps, "paste" for a name seal. */
-  wax?: string;
-  seed?: number;
-}
+/** The `seal` section, as @eurth/profile types it. */
+export type SealSection = NonNullable<EurthProfile['seal']>;
+type SealDevice = NonNullable<SealSection['device']>;
 
 type Loose = Record<string, unknown>;
 
 const section = (profile: EurthProfile | null | undefined): Loose | undefined => {
-  const value = getSection(profile, SECTION) as unknown;
+  const value: unknown = getSection(profile, SECTION);
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Loose) : undefined;
 };
 
@@ -141,6 +124,6 @@ export function sealSection(seal: Seal, link: string, svg: string, summary: stri
 export function withSeal(profile: EurthProfile | null, nation: string, data: SealSection, now?: Date): EurthProfile {
   const base = profile ?? createProfile(nation || 'Nation');
   // Spread the old section first, to keep fields a newer Seal may have added.
-  const merged = { ...(section(base) ?? {}), ...data };
-  return setSection(base, SECTION as never, merged as never, now ? { now } : {});
+  const merged: SealSection = { ...(section(base) ?? {}), ...data };
+  return setSection(base, SECTION, merged, now ? { now } : {});
 }
