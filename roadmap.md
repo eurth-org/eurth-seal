@@ -9,14 +9,13 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 **Pick up here:** every step of the brief is built, and `npm run check`, `build`, `test` (196 tests), `axe` and `smoke` pass. What is left is Stijn's to decide, then the launch:
 
 - **Waiting on Stijn: the launch date.** He decides once he has seen Seal (29 November 2026). Then put it in `LAUNCH_AT` (now a placeholder, `2027-12-31T00:00:00+01:00`, so nothing deploys) and give `.github/workflows/launch.yml` its schedule: 22:30 UTC on the evening before.
-- **Waiting on Stijn: merge [eurth-org/eurth-profile#7](https://github.com/eurth-org/eurth-profile/pull/7) and tag `v1.1.1`** (2 December 2026): 1.1.0 left the `Seal` type out of the package's exports, so Seal types its section as `NonNullable<EurthProfile['seal']>`. CI passes. After it is released, `import type { Seal } from '@eurth/profile'` works too; nothing here has to change.
 - **At launch:** the hub's own `src/data/sections.json` in eurth-tools needs a `seal` line.
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Safari refuses a local http address (HTTPS only), so it couldn't be driven from here. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
 
 ## 2 December 2026: in the suite's packages
 
-- **`@eurth/style` 1.14.0** lists Seal in `tools.json` (id `seal`, seal.eurth.org, "Signed, sealed, delivered", no door, launch the same placeholder as `LAUNCH_AT`), so the suite's launch check now compares the two. **`@eurth/profile` 1.1.0** has the `seal` section with all eight agreed fields; Seal's section is typed from it. Both released 2 December 2026, merged on Stijn's word.
+- **`@eurth/style` 1.14.0** lists Seal in `tools.json` (id `seal`, seal.eurth.org, "Signed, sealed, delivered", no door, launch the same placeholder as `LAUNCH_AT`), so the suite's launch check now compares the two. **`@eurth/profile` 1.1.0** has the `seal` section with all eight agreed fields; Seal's section is typed from it. Both released 2 December 2026, merged on Stijn's word; then **1.1.1**, which exports the `Seal` type by name, and Seal imports it from there.
 
 ## 29 November 2026: built (0.1.0, not launched)
 

@@ -8,7 +8,7 @@
  * what brings a seal back for editing; the other fields are for tools that only want to read
  * about it.
  */
-import { createProfile, getSection, setSection, svgDataUrl, type EurthProfile } from '@eurth/profile';
+import { createProfile, getSection, setSection, svgDataUrl, type EurthProfile, type Seal as SealSection } from '@eurth/profile';
 import { sealFromLink } from './link';
 import { cleanSeal, type Seal } from './model';
 import type { ProfileArt } from './render';
@@ -16,7 +16,7 @@ import type { ProfileArt } from './render';
 export const SECTION = 'seal' as const;
 
 /** The `seal` section, as @eurth/profile types it. */
-export type SealSection = NonNullable<EurthProfile['seal']>;
+export type { SealSection };
 type SealDevice = NonNullable<SealSection['device']>;
 
 type Loose = Record<string, unknown>;
