@@ -8,7 +8,7 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 
 **Pick up here:** every step of the brief is built, and `npm run check`, `build`, `test` (196 tests), `axe` and `smoke` pass. What is left before the launch:
 
-- **Launch: Boxing Day, 26 December 2026, 00:00 Brussels time** (Stijn, 2 December 2026). `LAUNCH_AT` holds it and `launch.yml` starts at 22:30 UTC on 25 December. Waiting on Stijn: merge [eurth-org/eurth-style#7](https://github.com/eurth-org/eurth-style/pull/7) and tag `v1.15.1`, which puts the same time in `tools.json`; then merge this repository's branch `launch-boxing-day` into `main` (its launch test compares the two, so it fails until 1.15.1 is out).
+- **Launch: Boxing Day, 26 December 2026, 00:00 Brussels time** (Stijn, 2 December 2026). `LAUNCH_AT` holds it, `tools.json` in `@eurth/style` 1.15.1 has the same time, and `launch.yml` starts at 22:30 UTC on 25 December, waits for the time and deploys. If the scheduled run hasn't started by 22:45 UTC, run it by hand. Until then CI deploys nothing (checked 2 December: "The door opens at 2026-12-26T00:00:00+01:00").
 - **At launch:** the hub's own `src/data/sections.json` in eurth-tools needs a `seal` line.
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Safari refuses a local http address (HTTPS only), so it couldn't be driven from here. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
