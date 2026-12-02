@@ -9,3 +9,4 @@ Every numbered point from the reviews, and the release that did it. The releases
 | 3 | Pitch "Signed, sealed, delivered" (Stijn, 29 November 2026). | 0.1.0: the tagline; the pitch for `tools.json` when Seal is added. |
 | 4 | The `seal` profile section with `svg` (Stijn, 29 November 2026). | 0.1.0: written by Seal; the schema change to `@eurth/profile` waits for Stijn. |
 | 5 | IIWiki has no seal field: a plain file link with a caption (Stijn, 29 November 2026). | 0.1.0: the wikitext export. |
+| 6 | "Launch perhaps on boxing day, as a late follow-up present to the advent calendar." (Stijn, 2 December 2026) | `LAUNCH_AT` 2026-12-26T00:00:00+01:00 and the launch schedule; the same time in `tools.json` in `@eurth/style` 1.15.1. |

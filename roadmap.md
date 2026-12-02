@@ -6,9 +6,9 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 
 ## Next
 
-**Pick up here:** every step of the brief is built, and `npm run check`, `build`, `test` (196 tests), `axe` and `smoke` pass. What is left is Stijn's to decide, then the launch:
+**Pick up here:** every step of the brief is built, and `npm run check`, `build`, `test` (196 tests), `axe` and `smoke` pass. What is left before the launch:
 
-- **Waiting on Stijn: the launch date.** He decides once he has seen Seal (29 November 2026). Then put it in `LAUNCH_AT` (now a placeholder, `2027-12-31T00:00:00+01:00`, so nothing deploys) and give `.github/workflows/launch.yml` its schedule: 22:30 UTC on the evening before.
+- **Launch: Boxing Day, 26 December 2026, 00:00 Brussels time** (Stijn, 2 December 2026). `LAUNCH_AT` holds it and `launch.yml` starts at 22:30 UTC on 25 December. Waiting on Stijn: merge [eurth-org/eurth-style#7](https://github.com/eurth-org/eurth-style/pull/7) and tag `v1.15.1`, which puts the same time in `tools.json`; then merge this repository's branch `launch-boxing-day` into `main` (its launch test compares the two, so it fails until 1.15.1 is out).
 - **At launch:** the hub's own `src/data/sections.json` in eurth-tools needs a `seal` line.
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Safari refuses a local http address (HTTPS only), so it couldn't be driven from here. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.

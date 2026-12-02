@@ -1,10 +1,10 @@
 # Seal
 
-> A friendly note: Seal comes after Eurth's advent calendar, and its launch date isn't set yet. The code is public, the site isn't. Please don't spoil the surprise before it opens.
+> A friendly note: Seal comes after Eurth's advent calendar: it opens on Boxing Day, 26 December 2026. The code is public, the site isn't. Please don't spoil the surprise before it opens.
 
 Seal makes wax seals and official stamps for fictional states, houses and offices: a seal pressed in wax onto the page, a pendant seal hanging from a ribbon, cords or a parchment tag, an ink stamp, or a square East Asian name seal in red paste. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, and will live at seal.eurth.org.
 
-Status: built and passing every check of the handbook of `@eurth/style` 1.12. Waiting on three things that are Stijn's to decide (the launch date, Seal's entry in `tools.json`, and the `seal` section in `@eurth/profile`): see the [roadmap](roadmap.md), which also lists what's next, what each stage added and what's not planned.
+Status: built and passing every check of the handbook of `@eurth/style`; opens on 26 December 2026. See the [roadmap](roadmap.md), which also lists what's next, what each stage added and what's not planned.
 
 ## Use
 
@@ -67,7 +67,7 @@ python3 -I tools/mark.py        # write src/assets/mark.svg
 
 ## Deployment
 
-The site runs as a Cloudflare Worker serving static assets on its custom domain (`wrangler.jsonc`). Until it launches it isn't deployed anywhere: `LAUNCH_AT` holds a placeholder, and CI and the nightly run deploy nothing before that time. To launch: set the date in `LAUNCH_AT` and in `tools.json` in `@eurth/style`, give `.github/workflows/launch.yml` its schedule, and it opens the door at that time; after that, GitHub Actions deploys every push to `main` that passes. Deploying uses the organisation secret `CLOUDFLARE_API_TOKEN`.
+The site runs as a Cloudflare Worker serving static assets on its custom domain (`wrangler.jsonc`). Until it launches it isn't deployed anywhere: `LAUNCH_AT` holds a placeholder, and CI and the nightly run deploy nothing before that time. The launch time is in `LAUNCH_AT` and in `tools.json` in `@eurth/style`, and `.github/workflows/launch.yml` opens the door at that time; after that, GitHub Actions deploys every push to `main` that passes. Deploying uses the organisation secret `CLOUDFLARE_API_TOKEN`.
 
 ## Credits
 
