@@ -1,10 +1,16 @@
 ---
 // The maker, and under it what search engines and newcomers both want: what it is, how to use
 // it, and answers to the usual questions (also given to search engines as structured data).
-import { faqPage, webApplication } from '@eurth/style/build';
+import { faqPage, launchedTools, webApplication } from '@eurth/style/build';
 import { site } from '../../eurth.config.mjs';
 import SealPage from '../components/SealPage.astro';
 import Maker from '../ui/Maker.svelte';
+
+// The tools that put arms or a flag into a profile, once they have opened (decided at build time).
+const makers = launchedTools()
+  .filter((tool) => tool.id === 'arms' || tool.id === 'flag')
+  .map((tool) => ({ id: tool.id as 'arms' | 'flag', name: tool.name, url: tool.url }));
+const hub = launchedTools().find((tool) => tool.id === 'tools')?.url;
 
 const faq = [
   { q: 'Is Seal free?', a: 'Yes. There is no account, no watermark and no paid tier. It is made by the Eurth worldbuilding community for anyone who needs a seal.' },
@@ -24,7 +30,7 @@ const faq = [
     </header>
 
     <!-- client:load draws the maker as real HTML first, then wakes it up. -->
-    <Maker client:load siteName={site.name} siteUrl={site.url} />
+    <Maker client:load siteName={site.name} siteUrl={site.url} {makers} {hub} />
 
     <section class="eu-prose">
       <h2>How it works</h2>

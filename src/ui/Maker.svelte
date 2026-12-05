@@ -11,8 +11,8 @@
    * Browser code never imports eurth.config.mjs: the page hands over what is needed as props.
    */
   import { faMarkdown, faWikipediaW } from '@fortawesome/free-brands-svg-icons';
-  import { faCheck, faCrown, faDroplet, faFileExport, faFileLines, faFont, faRotateLeft, faShapes, faShareNodes, faStamp } from '@fortawesome/free-solid-svg-icons';
-  import type { EurthProfile } from '@eurth/profile';
+  import { faCheck, faChevronDown, faChevronUp, faCrown, faDroplet, faFileExport, faFileImport, faFileLines, faFont, faRotateLeft, faShapes, faShareNodes, faStamp } from '@fortawesome/free-solid-svg-icons';
+  import { parseProfile, pickProfile, type EurthProfile, type ProfileError } from '@eurth/profile';
   import ProfileButtons from '@eurth/profile/ProfileButtons.svelte';
   import { calm, download, fileSlug, pictureFilename, svgToPicture, toast } from '@eurth/style';
   import ExportPanel, { type ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
@@ -38,7 +38,19 @@
   import { INKS, WAXES } from '../seal/wax';
   import { press } from './press';
 
-  let { siteName, siteUrl }: { siteName: string; siteUrl: string } = $props();
+  let {
+    siteName,
+    siteUrl,
+    makers = [],
+    hub,
+  }: {
+    siteName: string;
+    siteUrl: string;
+    /** The Eurth tools that put arms or a flag into a profile, once open. */
+    makers?: { id: 'arms' | 'flag'; name: string; url: string }[];
+    /** Where every Eurth tool is listed. */
+    hub?: string;
+  } = $props();
 
   let seal = $state<Seal>(structuredClone(defaults));
   let profile = $state.raw<EurthProfile | null>(null);
@@ -46,6 +58,15 @@
   let nation = $state('');
   let ready = $state(false);
   let holder: HTMLDivElement | undefined = $state();
+  /** On a phone the seal stays in view while the settings scroll by; it can be folded away. */
+  let folded = $state(false);
+  let stageHeight = $state(0);
+
+  // A control reached with Tab never hides under the seal that stays in view (WCAG 2.4.12):
+  // the page's scroll padding takes the seal's height in too, while it stays in view.
+  $effect(() => {
+    document.documentElement.style.setProperty('--seal-stage', `${Math.ceil(stageHeight)}px`);
+  });
 
   const KINDS = [
     { id: 'wax', name: 'Wax seal', note: 'Pressed onto the page.' },
@@ -137,6 +158,28 @@
   function startAgain() {
     seal = structuredClone(defaults);
     toast('A fresh blob of wax.');
+  }
+
+  const profileError = (errors: ProfileError[]) => toast(errors[0]?.message ?? 'That file isn’t a nation profile. Pick one that ends in .eurth.json.');
+
+  // SEAL-04: Arms and Flag without a profile say what to do next, right there.
+  async function loadForDevice() {
+    const keep = seal.device;
+    const result = await pickProfile();
+    if (!result) return;
+    if (!result.ok) return profileError(result.errors);
+    loaded(result.profile);
+    seal.device = keep;
+  }
+
+  async function trySample() {
+    const keep = seal.device;
+    // The sample nation from @eurth/profile, fetched only when asked for.
+    const { default: text } = await import('@eurth/profile/examples/calderwyn.eurth.json?raw');
+    const result = parseProfile(text);
+    if (!result.ok) return profileError(result.errors);
+    loaded(result.profile);
+    seal.device = keep;
   }
 
   function loaded(next: EurthProfile) {
@@ -318,14 +361,13 @@
     {#if !isName}
       <section class="eu-card" aria-labelledby="device-title">
         <h2 class="eu-card-title" id="device-title"><span class="eu-step">4</span><Icon icon={faCrown} /> Device</h2>
-        <p class="eu-help">What sits in the middle. Load a profile to press in your nation’s arms or flag.</p>
+        <p class="eu-help">What sits in the middle. Arms and Flag come from your nation’s profile file.</p>
         <fieldset class="group">
           <legend class="eu-visually-hidden">Device</legend>
           <div class="eu-row">
             {#each DEVICES as device (device.id)}
-              {@const off = (device.id === 'arms' && !art.arms) || (device.id === 'flag' && !art.flag)}
-              <label class="eu-pill" data-tip={off ? `Load a profile with ${device.id} to use them` : undefined}>
-                <input type="radio" name="device" value={device.id} bind:group={seal.device} disabled={off && seal.device !== device.id} />
+              <label class="eu-pill">
+                <input type="radio" name="device" value={device.id} bind:group={seal.device} />
                 <span class="eu-check"><Icon icon={faCheck} /></span>
                 {device.name}
               </label>
@@ -358,7 +400,33 @@
             </fieldset>
           {/each}
         {:else if (seal.device === 'arms' && !art.arms) || (seal.device === 'flag' && !art.flag)}
-          <p class="eu-help">This seal keeps a place for the nation’s {seal.device}. Load its profile to press them in.</p>
+          {@const what = seal.device === 'arms' ? 'arms' : 'flag'}
+          {@const maker = makers.find((m) => m.id === seal.device)}
+          <div class="eu-note need-profile">
+            <Icon icon={faFileImport} />
+            <div class="eu-stack need-profile-body">
+              {#if nation}
+                <p><strong>{nation}’s profile has no {what} in it yet.</strong> Load another, or try Seal with Calderwyn, a sample nation.</p>
+              {:else}
+                <p>
+                  <strong>The {what} come{what === 'flag' ? 's' : ''} from your nation’s profile</strong>: the <span class="eu-data">.eurth.json</span> file every Eurth tool saves and reads. Load
+                  one, or try Seal with Calderwyn, a sample nation.
+                </p>
+              {/if}
+              <div class="eu-row">
+                <button type="button" class="eu-btn eu-btn--primary" onclick={loadForDevice}><Icon icon={faFileImport} /> Load profile</button>
+                <button type="button" class="eu-btn" onclick={trySample}>Try Calderwyn</button>
+              </div>
+              <p class="eu-help">
+                {#if maker}
+                  No profile yet? Make the {what} in <a href={maker.url}>{maker.name}</a> and save it as a profile, then load that file here.
+                {:else}
+                  No profile yet? Every Eurth tool saves its part of one with Save profile.
+                {/if}
+                {#if hub}<a href={hub}>See all the Eurth tools</a>.{/if}
+              </p>
+            </div>
+          </div>
         {/if}
       </section>
     {/if}
@@ -401,17 +469,25 @@
           Worn, where the {isName ? 'paste' : 'ink'} didn’t take
         </label>
       {/if}
-      <div class="eu-row">
-        <button type="button" class="eu-btn eu-btn--primary" onclick={pressAgain}><Icon icon={faStamp} /> Press again</button>
-        <span class="eu-help">Seed <span class="eu-data">{seal.seed}</span>: the same seed always makes the same {waxy ? 'edge' : 'wear'}.</span>
-      </div>
+      <p class="eu-help">Seed <span class="eu-data">{seal.seed}</span>: the same seed always makes the same {waxy ? 'edge' : 'wear'}. Press again, by the seal, for a new one.</p>
     </section>
   </form>
+
+  <section class={['eu-card', 'stage', folded && 'folded']} aria-label="Your seal" bind:offsetHeight={stageHeight}>
+    <div class="seal" id="stage-seal" bind:this={holder} hidden={folded}>{@html shown.svg}</div>
+    <div class="stage-bar">
+      <button type="button" class="eu-btn eu-btn--primary" onclick={pressAgain}><Icon icon={faStamp} /> Press again</button>
+      <span class="eu-help press-note">A new {waxy ? 'edge for the wax' : 'wear for the ' + (isName ? 'paste' : 'ink')}</span>
+      <button type="button" class="eu-btn fold" aria-expanded={!folded} aria-controls="stage-seal" onclick={() => (folded = !folded)}>
+        <Icon icon={folded ? faChevronDown : faChevronUp} />
+        {folded ? 'Show the seal' : 'Hide'}
+      </button>
+    </div>
+  </section>
 
   <div class="result">
     <section class="eu-card" aria-labelledby="result-title">
       <h2 class="eu-card-title" id="result-title"><Icon icon={faStamp} /> {name}</h2>
-      <div class="seal" bind:this={holder}>{@html shown.svg}</div>
       <p class="eu-muted" aria-hidden="true">{description}</p>
       <div class="eu-row">
         <label class="eu-pill">
@@ -453,7 +529,7 @@
         heading={nation ? `Share the seal of ${nation}` : 'Share your seal'}
         said={{ link: 'Link copied: the seal is in it.' }}
       >
-        <ProfileButtons profile={saved} onload={loaded} onerror={(errors) => toast(errors[0]?.message ?? 'That file isn’t a nation profile. Pick one that ends in .eurth.json.')} />
+        <ProfileButtons profile={saved} onload={loaded} onerror={profileError} />
       </ShareButtons>
       <p class="eu-help">
         The link holds the whole seal, edge and all, so it brings this one back exactly. The profile file carries it to the other Eurth tools, and back here for editing. Nothing is kept in this browser.
@@ -471,8 +547,44 @@
   .maker {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    gap: var(--space-6);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'controls stage'
+      'controls result';
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
     align-items: start;
+  }
+
+  .controls {
+    grid-area: controls;
+  }
+
+  .stage {
+    grid-area: stage;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .result {
+    grid-area: result;
+  }
+
+  .stage-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .press-note {
+    flex: 1 1 8rem;
+  }
+
+  /* Folding is for a phone, where the seal stays at the top of the screen. */
+  .fold {
+    display: none;
   }
 
   .controls,
@@ -493,6 +605,18 @@
     min-width: 0;
   }
 
+  .need-profile {
+    background: var(--surface);
+  }
+
+  .need-profile-body {
+    gap: var(--space-2);
+  }
+
+  .need-profile p {
+    margin: 0;
+  }
+
   .figure :global(svg) {
     flex: none;
   }
@@ -511,13 +635,76 @@
   }
 
   @media (max-width: 800px) {
+    /* On a phone the seal comes first, and the settings follow. A flex column, not a grid, so
+       the seal can stay in view the whole way down (a grid item sticks only within its row). */
     .maker {
-      grid-template-columns: minmax(0, 1fr);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
     }
 
-    /* On a phone the seal comes first: it is what the visitor came for. */
-    .result {
+    .stage {
       order: -1;
+    }
+  }
+
+  /* SEAL-02: while the settings scroll by, a compact seal stays at the top of a phone's screen,
+     under the suite's pinned header, with Press again beside it; it folds away to a bar. On a
+     short screen (a phone on its side, or the page zoomed in) it scrolls with the page instead,
+     so it never covers the settings (WCAG 1.4.10). */
+  @media (max-width: 800px) and (min-height: 560px) {
+    :global(html) {
+      scroll-padding-top: calc(var(--eu-sticky-top, 0px) + var(--seal-stage, 0px) + var(--space-4));
+    }
+
+    .stage {
+      position: sticky;
+      top: var(--eu-sticky-top, 0px);
+      z-index: 2;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .stage .seal {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .stage .seal :global(svg) {
+      width: auto;
+      max-width: 100%;
+      max-height: min(24vh, 11rem);
+    }
+
+    .stage-bar {
+      flex: 1 1 9rem;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .stage-bar .eu-btn {
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .press-note {
+      flex: none;
+    }
+
+    .folded .stage-bar {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .folded .press-note {
+      display: none;
+    }
+
+    .fold {
+      display: inline-flex;
     }
   }
 </style>

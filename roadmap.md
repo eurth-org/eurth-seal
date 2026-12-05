@@ -8,6 +8,7 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 
 **Pick up here:** Seal is live at seal.eurth.org since 5 December 2026. What is left:
 
+- **Link Arms from the Device card once it opens (10 December 2026):** the note under Arms names the tool that makes them only once `launchedTools()` says it has launched, at build time. The nightly build deploys only when a package changed, so the first push or package update after 10 December brings the link; check it then.
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
 
@@ -16,6 +17,9 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 Tickets SEAL-01 to SEAL-10 from Nosrama's test in a Discord DM the day Seal launched (feedback log, 8 onwards).
 
 - **Legends turn corners (SEAL-01):** on a square, a shield and a pointed oval the legend's baseline is rounded off at every corner, starting 1.5 ems before it (`ROUNDING`, `baseline()` in `src/seal/legend.ts`, `roundCorners()` in `geometry.ts`), so the letters lean into the corner one by one. "I MAD | E THIS" now reads "I MADE THIS". The rims keep their own corners; the legend stays real text. Tested: nowhere does the baseline turn more than 15° in a fifth of an em, on any shape, on one line or two. The vesica's worked example in the guide shrinks a little (16.03 to 15.85), as its baseline is shorter without the points.
+- **The seal stays in view on a phone (SEAL-02):** below 800px wide the seal sits at the top of the screen, under the suite's pinned header, beside its buttons, while the settings scroll by (`position: sticky` on a flex column, as a grid item would only stick within its row). It folds away to a bar (Hide / Show the seal, `aria-expanded`). On a screen under 560px high (a phone on its side, or the page zoomed to 400%) it scrolls with the page instead, so it never covers the settings (WCAG 1.4.10), and the page's scroll padding takes its height in, so a control reached with Tab never hides under it (2.4.12). Checked at 390 by 844: the seal is on screen at every one of 148 control steps across the four kinds; axe in both themes with the seal folded, each kind, and Flag without a profile: no findings.
+- **Press again by the seal (SEAL-05):** the button moved from the Wax card to beside the seal, with what it does in a few words ("A new edge for the wax", or new wear for ink and paste). The Wax card keeps the seed and points to it.
+- **Arms and Flag say what to do next (SEAL-04):** they are no longer switched off without a profile. Picking one shows a note right there: where arms and flags come from (the profile file), Load profile, Try Calderwyn (the sample nation from `@eurth/profile`, fetched only when asked for, keeping the choice of arms or flag), the tool that makes that part once it has launched (Flagwright for flags; decided at build time with `launchedTools()`), and the list of Eurth tools.
 
 ## 5 December 2026: launched
 

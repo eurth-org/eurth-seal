@@ -123,3 +123,15 @@ describe('text to take away', () => {
     expect(md).not.toContain('[Vantmoor]');
   });
 });
+
+describe('the sample nation behind “Try Calderwyn” (SEAL-04)', () => {
+  it('has arms and a flag to press in, and a name for the legend', () => {
+    const calderwyn = example('calderwyn');
+    const art = profileArt(calderwyn);
+    expect(art.arms).toMatch(/^data:image\/svg\+xml/);
+    expect(art.flag).toMatch(/^data:image\/svg\+xml/);
+    expect(nationOf(calderwyn)).toBe('Calderwyn');
+    const { seal } = sealFromProfile(calderwyn, { ...defaults, device: 'flag' });
+    expect(seal.legend).toBe('Seal of the Kingdom of Calderwyn');
+  });
+});
