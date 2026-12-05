@@ -7,6 +7,7 @@ import { MAX_BUBBLES } from './bubbles';
 import { CHARGE_IDS } from './catalogue';
 import { MAX_SEED } from './rng';
 import { SHAPE_IDS, type Shape } from './shapes';
+import { WORN } from './wear';
 import { INK_IDS, WAX_IDS, type InkId, type WaxId } from './wax';
 
 export const KIND_IDS = ['wax', 'pendant', 'stamp', 'name'] as const;
@@ -50,14 +51,16 @@ export interface Seal {
   wax: WaxId;
   /** An ink stamp's colour. */
   ink: InkId;
-  /** An ink stamp or name seal with the gaps of a worn pad. */
-  worn: boolean;
   /** A name seal's characters: one to four. */
   chars: string;
   carve: Carve;
   /** Where the wax edge and the wear come from. The same seed always makes the same seal. */
   seed: number;
-  /** How many bubbles and worn spots the wax has, from 0 (clean) to 100. */
+  /**
+   * Bubbles and wear, from 0 (clean) to 100. In wax: air bubbles, and spots worn off the raised
+   * parts. In ink and paste: gaps where it didn't take. Its starting value depends on the kind
+   * (see `texture`): clean wax, and a stamp or name seal with the usual wear.
+   */
   bubbles: number;
   /** Shown at the foot of a document, with ruled lines and a signature line. */
   onDocument: boolean;
@@ -79,7 +82,6 @@ export const defaults: Seal = {
   charge: 'crown',
   wax: 'red',
   ink: 'red',
-  worn: true,
   chars: '',
   carve: 'relief',
   seed: 2004,
@@ -113,9 +115,15 @@ function cleanRims(value: unknown): RimStyle[] {
   return rims.length ? rims : [...defaults.rims];
 }
 
-/** A whole number from 0 to 100; anything else is clean wax. */
-export function cleanBubbles(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return defaults.bubbles;
+/** Whether a kind is pressed into wax (bubbles and wear) or printed (wear only). */
+export const isWaxy = (kind: Kind): boolean => kind === 'wax' || kind === 'pendant';
+
+/** How much bubbles and wear a kind starts with: none in wax, the usual wear in ink and paste. */
+export const texture = (kind: Kind): number => (isWaxy(kind) ? 0 : WORN);
+
+/** A whole number from 0 to 100; anything else is the kind's starting amount. */
+export function cleanBubbles(value: unknown, kind: Kind = defaults.kind): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return texture(kind);
   return Math.max(0, Math.min(MAX_BUBBLES, Math.round(value)));
 }
 
@@ -128,8 +136,9 @@ function cleanSeed(value: unknown): number {
 /** A seal from anything, in its long form: every value checked, clamped or replaced. */
 export function cleanSeal(value: unknown): Seal {
   const v = (typeof value === 'object' && value !== null && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
+  const kind = oneOf(KIND_IDS, v.kind, defaults.kind);
   return {
-    kind: oneOf(KIND_IDS, v.kind, defaults.kind),
+    kind,
     hang: oneOf(HANG_IDS, v.hang, defaults.hang),
     shape: oneOf(SHAPE_IDS, v.shape, defaults.shape),
     rims: cleanRims(v.rims),
@@ -141,11 +150,10 @@ export function cleanSeal(value: unknown): Seal {
     charge: oneOf(CHARGE_IDS, v.charge, defaults.charge),
     wax: oneOf(WAX_IDS, v.wax, defaults.wax),
     ink: oneOf(INK_IDS, v.ink, defaults.ink),
-    worn: typeof v.worn === 'boolean' ? v.worn : defaults.worn,
     chars: cleanChars(v.chars),
     carve: oneOf(CARVE_IDS, v.carve, defaults.carve),
     seed: cleanSeed(v.seed),
-    bubbles: cleanBubbles(v.bubbles),
+    bubbles: cleanBubbles(v.bubbles, kind),
     onDocument: typeof v.onDocument === 'boolean' ? v.onDocument : defaults.onDocument,
   };
 }

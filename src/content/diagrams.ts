@@ -67,7 +67,7 @@ export function anatomy(): Diagram {
  */
 export function matrixAndImpression(): Diagram {
   const seal: Seal = cleanSeal({ legend: 'Seal of Esterholt', rims: ['line'], device: 'monogram', letters: 'E', wax: 'red', seed: 5 });
-  const metal: Seal = cleanSeal({ ...seal, kind: 'stamp', ink: 'black', worn: false });
+  const metal: Seal = cleanSeal({ ...seal, kind: 'stamp', ink: 'black', bubbles: 0 });
   const matrix = sealParts(metal, { id: 'matrix' });
   const impression = sealParts(seal, { id: 'impression' });
   const W = 820;
@@ -87,7 +87,7 @@ export function matrixAndImpression(): Diagram {
 
 /** The order a name seal of four characters is read in: top to bottom, right column first. */
 export function readingOrder(): Diagram {
-  const seal: Seal = cleanSeal({ kind: 'name', chars: '天下太平', carve: 'relief', worn: false, seed: 1 });
+  const seal: Seal = cleanSeal({ kind: 'name', chars: '天下太平', carve: 'relief', bubbles: 0, seed: 1 });
   const parts = sealParts(seal, { id: 'order' });
   const W = 520;
   const H = 420;

@@ -17,6 +17,7 @@ import { picture } from '../lib/pictures';
 import { describe as describeSeal } from '../seal/describe';
 import { FLOOR, MAX_SIZE, MAX_TWO_LINES, MIN_ONE_LINE, ROUNDING } from '../seal/legend';
 import { MAX_BUBBLES } from '../seal/bubbles';
+import { WORN } from '../seal/wear';
 import { cleanSeal, type Seal } from '../seal/model';
 import { SHAPES } from '../seal/shapes';
 import { WAX_SPILL } from '../seal/edge';
@@ -234,8 +235,8 @@ const sections = [
       </p>
       <p>
         For everyday paperwork the seal became the <a href="/glossary/#rubber-stamp">rubber stamp</a>. Vulcanised rubber made it cheap to cut a stamp with a legend and a device, and
-        from the 1860s offices stamped in ink what they once sealed in wax: received, paid, approved. An ink stamp is one colour, and never prints quite evenly, which is why Seal can give
-        one a worn look.
+        from the 1860s offices stamped in ink what they once sealed in wax: received, paid, approved. An ink stamp is one colour, and never prints quite evenly, which is why Seal gives
+        one a worn look: the Wear slider sets how much, from a clean print at 0 through the usual wear at {WORN} to a stamp on its last legs at {MAX_BUBBLES}, and the seed decides where. A name seal's paste wears the same way.
       </p>
       <div class="eu-figures">
         <Figure caption="A customs stamp, a little crooked over the signature, as they always are.">

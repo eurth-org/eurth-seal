@@ -9,9 +9,16 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 **Pick up here:** Seal is live at seal.eurth.org since 5 December 2026. What is left:
 
 - **Link Arms from the Device card once it opens (10 December 2026):** the note under Arms names the tool that makes them only once `launchedTools()` says it has launched, at build time. The nightly build deploys only when a package changed, so the first push or package update after 10 December brings the link; check it then.
-- **Watch the seal pop up by eye, with sound on** (SEAL-08): checked by script only, with its animations paused halfway.
+- **Watch the seal pop up by eye, with sound on** (SEAL-08): checked frame by frame with its animations paused, not yet at full speed by eye.
+- **A seal's own voice, if Stijn records one:** the bark is synthesised. Not the Seabert cartoon's sound, which is copyrighted, whether found online or recorded off a screen; a recording of Stijn's own voice is fine. Play it only once sound is on, as `playTones` does.
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
+
+## 5 December 2026: Stijn's second look
+
+- **Wear for the name seal and the ink stamp:** the slider is in all four kinds now: Bubbles and wear for wax, Wear for ink and paste, where it replaces the Worn tick box. A stamp or name seal starts at 50, the usual wear, drawn exactly as before (`WORN`, `wearGaps()` in `src/seal/wear.ts`, checked against a frozen copy of the old code in `tests/fixtures/`); less keeps fewer of the same gaps, more adds blotches and nicks from streams of their own, so turning it up never moves a gap. Links are version 2: `b` is one amount for every kind, and `o` (worn) is gone. Version 1 links read as they did: a stamp or name seal is worn (50) unless `o` was 0, whatever its `b`. Switching between wax and ink or paste moves an untouched amount to the new kind's start.
+- **The box spins as you type:** a number past the top is kept, said and spun at once, without waiting for Enter or leaving the box (it only acted on `change` before, so typing 250 and looking did nothing). The same in Flagwright's slider boxes.
+- **The seal that pops up, drawn from the front:** Stijn asked for a seal facing you, eyes squinting, like his picture, in place of the heraldic one in profile; drawn in plain shapes in `SealPeek.svelte` (an exception to "don't draw figures in code", at his request), a harbour seal with mottling and ear holes. The water is now an oval that opens small and stretches wide; the seal rises, looks one way and the other with a squeeze of the eyes, and dips under; the oval closes and fades in three ripples. 3.6 seconds, ripples included; for reduced motion the seal shows still above the water.
 
 ## 5 December 2026: Nosrama's test
 

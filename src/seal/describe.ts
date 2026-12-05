@@ -65,17 +65,24 @@ export function describe(seal: Seal, context: DescribeContext = {}): string {
   if (seal.kind === 'name') {
     const chars = seal.chars ? `the characters ${seal.chars}` : 'no characters yet';
     const carve = seal.carve === 'relief' ? 'in red within a red border, on the bare paper' : 'cut out of a square of red, so they show as the paper';
-    return `A square name seal in ${PASTE.words}, as used in East Asia, with ${chars} ${carve}${seal.worn ? ', worn in places where the paste did not take' : ''}.`;
+    return `A square name seal in ${PASTE.words}, as used in East Asia, with ${chars} ${carve}${wearWords(seal.bubbles, 'where the paste did not take')}.`;
   }
   const middle = `In the middle: ${deviceWords(seal, context)}.`;
   if (seal.kind === 'stamp') {
     const ink = inkOf(seal.ink);
-    return `${article(shape)[0]!.toUpperCase()}${article(shape).slice(1)} ${shape} ink stamp in ${ink.words}${seal.worn ? ', worn in places' : ''}, with ${rimWords(seal)}. ${legendWords(seal)} ${middle}`;
+    return `${article(shape)[0]!.toUpperCase()}${article(shape).slice(1)} ${shape} ink stamp in ${ink.words}${wearWords(seal.bubbles)}, with ${rimWords(seal)}. ${legendWords(seal)} ${middle}`;
   }
   const wax = waxOf(seal.wax);
   const how = seal.kind === 'pendant' ? `hanging from ${HANG_WORDS[seal.hang]}` : 'pressed onto the page';
   const kind = seal.kind === 'pendant' ? 'pendant seal' : 'seal';
   return `${article(shape)[0]!.toUpperCase()}${article(shape).slice(1)} ${shape} ${kind} in ${wax.words}, ${how}, with ${rimWords(seal)}. ${legendWords(seal)} ${middle}${bubbleWords(seal.bubbles)}`;
+}
+
+/** Wear in ink or paste, in words: nothing for a clean impression. */
+export function wearWords(amount: number, where = ''): string {
+  if (amount <= 0) return '';
+  const how = amount <= 75 ? 'worn in places' : 'much worn';
+  return `, ${how}${where ? ` ${where}` : ''}`;
 }
 
 /** Bubbles and wear in the wax, in words: nothing for clean wax. */

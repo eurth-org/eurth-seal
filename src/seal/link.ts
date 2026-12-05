@@ -5,15 +5,21 @@
  * holds real version 1 links that must keep opening the same seal.
  */
 import { decodeState, encodeState } from '@eurth/style';
-import { cleanSeal, defaults, RIM_IDS, type RimStyle, type Seal } from './model';
+import { cleanSeal, defaults, isWaxy, RIM_IDS, texture, type RimStyle, type Seal } from './model';
+import { WORN } from './wear';
 
 export const PARAM = 's';
-export const VERSION = 1;
+/**
+ * Version 2 (5 December 2026): bubbles and wear (`b`) is one amount for every kind, and a stamp
+ * or name seal starts at the usual wear. In version 1 a stamp or name seal was worn or not
+ * (`o`, worn unless 0) and `b` was for wax alone; those links are read as they were.
+ */
+export const VERSION = 2;
 
 const RIM_CODES: Record<RimStyle, string> = { line: 'l', beaded: 'b', rope: 'r', dotted: 'd' };
 const RIM_FROM: Record<string, RimStyle> = Object.fromEntries(RIM_IDS.map((r) => [RIM_CODES[r], r]));
 
-/** Long key to short key. Never reuse a short key for something else. */
+/** Long key to short key. Never reuse a short key for something else (`o` was version 1's worn). */
 const KEYS = {
   kind: 'k',
   hang: 'h',
@@ -27,7 +33,6 @@ const KEYS = {
   charge: 'g',
   wax: 'w',
   ink: 'i',
-  worn: 'o',
   chars: 'n',
   carve: 'v',
   seed: 's',
@@ -46,21 +51,29 @@ export function compact(seal: Seal): Record<string, unknown> {
       if (code !== defaults.rims.map((r) => RIM_CODES[r]).join('')) out[KEYS.rims] = code;
       continue;
     }
+    if (key === 'bubbles') {
+      if (value !== texture(seal.kind)) out[KEYS.bubbles] = value;
+      continue;
+    }
     if (value !== fallback) out[KEYS[key]] = typeof value === 'boolean' ? (value ? 1 : 0) : value;
   }
   return out;
 }
 
-/** A seal from its short form. Anything odd is cleaned away. */
-export function expand(value: unknown): Seal {
+/** A seal from its short form, as the link's version wrote it. Anything odd is cleaned away. */
+export function expand(value: unknown, version = VERSION): Seal {
   const v = (typeof value === 'object' && value !== null && !Array.isArray(value) ? value : {}) as Record<string, unknown>;
   const long: Record<string, unknown> = {};
   for (const [key, short] of Object.entries(KEYS)) {
     if (!(short in v)) continue;
     const raw = v[short];
     if (key === 'rims') long.rims = typeof raw === 'string' ? Array.from(raw.slice(0, 2)).map((c) => RIM_FROM[c] ?? 'line') : undefined;
-    else if (key === 'caps' || key === 'worn' || key === 'onDocument') long[key] = raw === 1 || raw === true ? true : raw === 0 || raw === false ? false : undefined;
+    else if (key === 'caps' || key === 'onDocument') long[key] = raw === 1 || raw === true ? true : raw === 0 || raw === false ? false : undefined;
     else long[key] = raw;
+  }
+  if (version < 2) {
+    const seal = cleanSeal(long);
+    if (!isWaxy(seal.kind)) long.bubbles = v.o === 0 || v.o === false ? 0 : WORN;
   }
   return cleanSeal(long);
 }
@@ -75,8 +88,8 @@ export function encodeSeal(seal: Seal): string {
 export function decodeSeal(text: string | null | undefined): Seal | null {
   const state = decodeState(text, { maxLength: 2000 });
   if (!state) return null;
-  // Version 1 is the only one so far; a newer link from a newer Seal is read as well as it can be.
-  return expand(state.value);
+  // A link from a newer Seal is read as well as this one can.
+  return expand(state.value, state.version);
 }
 
 /** The full link for a seal, on a given address: `https://seal.eurth.org/?s=1.…`. */

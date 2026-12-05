@@ -39,8 +39,8 @@ describe('cleaning a seal', () => {
   });
 
   it('keeps only true and false for switches', () => {
-    expect(cleanSeal({ caps: 'yes', worn: 1, onDocument: 'true' })).toMatchObject({ caps: true, worn: true, onDocument: false });
-    expect(cleanSeal({ caps: false, worn: false, onDocument: true })).toMatchObject({ caps: false, worn: false, onDocument: true });
+    expect(cleanSeal({ caps: 'yes', onDocument: 'true' })).toMatchObject({ caps: true, onDocument: false });
+    expect(cleanSeal({ caps: false, onDocument: true })).toMatchObject({ caps: false, onDocument: true });
   });
 });
 

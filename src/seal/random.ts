@@ -4,8 +4,9 @@
  * same choices get a new edge.
  */
 import { CHARGES } from './catalogue';
-import { cleanSeal, type Seal } from './model';
+import { cleanSeal, isWaxy, type Seal } from './model';
 import { freshSeed } from './rng';
+import { WORN } from './wear';
 
 const pick = <T,>(list: readonly T[], r: () => number): T => list[Math.floor(r() * list.length)]!;
 
@@ -31,25 +32,35 @@ export function randomSeal(r: () => number = Math.random, seed: number = freshSe
   const rims = two ? [pick(['beaded', 'rope', 'line'], r), pick(['line', 'dotted', 'beaded'], r)] : [pick(['line', 'beaded', 'rope'], r)];
   const device = pick(['charge', 'charge', 'charge', 'monogram', 'yurt'], r);
   const letters = pick(['R', 'VM', 'HK', 'CS', 'ER', 'GR', 'PV', 'ABC'], r);
+  // In the order they were always drawn, so the same numbers keep making the same picks.
+  const hang = pick(['ribbon', 'cords', 'tag'], r);
+  const legend = pick(LEGENDS, r)(r);
+  const mark = pick(['cross', 'cross', 'star', 'none'], r);
+  const charge = pick(CHARGES, r).id;
+  const wax = pick(['red', 'red', 'red', 'green', 'black', 'blue', 'beeswax', 'gold', 'white'], r);
+  const ink = pick(['red', 'blue', 'violet', 'black', 'green'], r);
+  const worn = r() < 0.7;
+  const chars = pick(['永安', '天下太平', '国印', '和', '長樂', '信', '萬年'], r);
+  const carve = pick(['relief', 'intaglio'], r);
+  const bubbles = r() < 0.4 ? Math.round(10 + r() * 50) : 0;
   return cleanSeal({
     kind,
-    hang: pick(['ribbon', 'cords', 'tag'], r),
+    hang,
     shape,
     rims,
-    legend: pick(LEGENDS, r)(r),
-    mark: pick(['cross', 'cross', 'star', 'none'], r),
+    legend,
+    mark,
     caps: true,
     device,
     letters,
-    charge: pick(CHARGES, r).id,
-    wax: pick(['red', 'red', 'red', 'green', 'black', 'blue', 'beeswax', 'gold', 'white'], r),
-    ink: pick(['red', 'blue', 'violet', 'black', 'green'], r),
-    worn: r() < 0.7,
-    chars: pick(['永安', '天下太平', '国印', '和', '長樂', '信', '萬年'], r),
-    carve: pick(['relief', 'intaglio'], r),
+    charge,
+    wax,
+    ink,
+    chars,
+    carve,
     seed,
     onDocument: false,
-    // Last, so the picks above stay what they were for the same numbers.
-    bubbles: r() < 0.4 ? Math.round(10 + r() * 50) : 0,
+    // A stamp or name seal is worn or not, as before; wax gets its bubbles.
+    bubbles: isWaxy(kind) ? bubbles : worn ? WORN : 0,
   });
 }

@@ -28,7 +28,7 @@
   import { describe, sealName } from '../seal/describe';
   import { markdown, wikitext } from '../seal/exports';
   import { decodeSeal, encodeSeal, PARAM, sealLink } from '../seal/link';
-  import { cleanChars, cleanLetters, defaults, isSealOfApproval, LIMITS, RIM_IDS, type RimStyle, type Seal } from '../seal/model';
+  import { cleanChars, cleanLetters, defaults, isSealOfApproval, isWaxy, LIMITS, RIM_IDS, texture, type RimStyle, type Seal } from '../seal/model';
   import { legendName, nationOf, profileArt, sealFromProfile, sealSection, withSeal } from '../seal/profile';
   import { randomSeal } from '../seal/random';
   import { creditLine, renderSeal, type ProfileArt, type RenderOptions } from '../seal/render';
@@ -40,6 +40,7 @@
   import SealPeek from './SealPeek.svelte';
   import { keepInRange, keptNote } from './range';
   import { MAX_BUBBLES } from '../seal/bubbles';
+import { WORN } from '../seal/wear';
 
   let {
     siteName,
@@ -106,7 +107,7 @@
   const slug = $derived(fileSlug(nation || seal.legend || seal.chars, 'seal'));
   const changed = $derived(encodeSeal(seal) !== '');
   const isName = $derived(seal.kind === 'name');
-  const waxy = $derived(seal.kind === 'wax' || seal.kind === 'pendant');
+  const waxy = $derived(isWaxy(seal.kind));
   const inner = $derived<RimStyle | 'none'>(seal.rims[1] ?? 'none');
 
   const formats: ExportFormat[] = [
@@ -150,6 +151,11 @@
   const nice = niceWatcher();
   $effect(() => nice(seal.bubbles, () => bubblesRange));
 
+  /** While typing: a number already past the top is kept at once, without waiting for Enter. */
+  function typingBubbles(box: HTMLInputElement) {
+    if (Number(box.value) > MAX_BUBBLES) typedBubbles(box);
+  }
+
   function typedBubbles(box: HTMLInputElement) {
     const n = Number(box.value);
     if (box.value === '' || !Number.isFinite(n)) {
@@ -160,7 +166,7 @@
     box.value = String(kept.value);
     seal.bubbles = kept.value;
     if (!kept.past) return;
-    toast(keptNote('Bubbles and wear', kept, 0, MAX_BUBBLES));
+    toast(keptNote(waxy ? 'Bubbles and wear' : 'Wear', kept, 0, MAX_BUBBLES));
     if (!calm()) spinning = true;
   }
 
@@ -175,6 +181,9 @@
   });
 
   function setKind(kind: Seal['kind']) {
+    // Between wax and ink or paste, an untouched amount moves to the new kind's own start:
+    // clean wax, and the usual wear in a stamp or name seal.
+    if (seal.bubbles === texture(seal.kind)) seal.bubbles = texture(kind);
     seal.kind = kind;
     if (kind === 'name' && !seal.chars) seal.chars = '永安';
   }
@@ -508,46 +517,42 @@
       {:else}
         <p class="eu-help">Name seals are printed in red paste: cinnabar, ground in oil.</p>
       {/if}
-      {#if waxy}
-        <div class="amount">
-          <label class="eu-label" for="bubbles-range">Bubbles and wear</label>
-          <div class="amount-row">
-            <input
-              id="bubbles-range"
-              class="eu-range"
-              type="range"
-              min="0"
-              max={MAX_BUBBLES}
-              step="1"
-              value={seal.bubbles}
-              style:--fill="{seal.bubbles}%"
-              aria-describedby="bubbles-help"
-              bind:this={bubblesRange}
-              oninput={(e) => (seal.bubbles = keepInRange(Number(e.currentTarget.value), 0, MAX_BUBBLES).value)}
-            />
-            <input
-              class={['eu-input', 'amount-box', spinning && 'spinning']}
-              type="number"
-              min="0"
-              max={MAX_BUBBLES}
-              step="1"
-              inputmode="numeric"
-              value={seal.bubbles}
-              aria-label="Bubbles and wear, from 0 to {MAX_BUBBLES}"
-              onchange={(e) => typedBubbles(e.currentTarget)}
-              onanimationend={() => (spinning = false)}
-            />
-          </div>
-          <span class="eu-help" id="bubbles-help">0 is clean wax. Higher gives air bubbles in the wax and worn spots on the rims and letters, placed by the seed.</span>
+      <div class="amount">
+        <label class="eu-label" for="bubbles-range">{waxy ? 'Bubbles and wear' : 'Wear'}</label>
+        <div class="amount-row">
+          <input
+            id="bubbles-range"
+            class="eu-range"
+            type="range"
+            min="0"
+            max={MAX_BUBBLES}
+            step="1"
+            value={seal.bubbles}
+            style:--fill="{seal.bubbles}%"
+            aria-describedby="bubbles-help"
+            bind:this={bubblesRange}
+            oninput={(e) => (seal.bubbles = keepInRange(Number(e.currentTarget.value), 0, MAX_BUBBLES).value)}
+          />
+          <input
+            class={['eu-input', 'amount-box', spinning && 'spinning']}
+            type="number"
+            min="0"
+            max={MAX_BUBBLES}
+            step="1"
+            inputmode="numeric"
+            value={seal.bubbles}
+            aria-label="{waxy ? 'Bubbles and wear' : 'Wear'}, from 0 to {MAX_BUBBLES}"
+            oninput={(e) => typingBubbles(e.currentTarget)}
+            onchange={(e) => typedBubbles(e.currentTarget)}
+            onanimationend={() => (spinning = false)}
+          />
         </div>
-      {/if}
-      {#if !waxy}
-        <label class="eu-pill">
-          <input type="checkbox" bind:checked={seal.worn} />
-          <span class="eu-check"><Icon icon={faCheck} /></span>
-          Worn, where the {isName ? 'paste' : 'ink'} didn’t take
-        </label>
-      {/if}
+        <span class="eu-help" id="bubbles-help"
+          >{waxy
+            ? '0 is clean wax. Higher gives air bubbles in the wax and worn spots on the rims and letters, placed by the seed.'
+            : `0 is a clean print. Higher leaves more gaps where the ${isName ? 'paste' : 'ink'} didn’t take, placed by the seed; ${WORN} is the usual wear.`}</span
+        >
+      </div>
       <p class="eu-help">Seed <span class="eu-data">{seal.seed}</span>: the same seed always makes the same {waxy ? 'edge' : 'wear'}. Press again, by the seal, for a new one.</p>
     </section>
   </form>

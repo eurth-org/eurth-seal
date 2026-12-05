@@ -159,9 +159,10 @@ function nameChars(chars: string, box: { x: number; y: number; s: number }, colo
 }
 
 const wearMask = (id: string, seal: Seal, shape: Shape): { defs: string; attr: string } => {
-  if (!seal.worn) return { defs: '', attr: '' };
+  const gaps = wearGaps(shape, seal.seed, seal.bubbles);
+  if (!gaps.length) return { defs: '', attr: '' };
   return {
-    defs: `<mask id="${id}-wear" maskUnits="userSpaceOnUse" x="0" y="0" width="${FRAME}" height="${FRAME}"><rect width="${FRAME}" height="${FRAME}" fill="#fff"/><g fill="#000">${gapShapes(wearGaps(shape, seal.seed))}</g></mask>`,
+    defs: `<mask id="${id}-wear" maskUnits="userSpaceOnUse" x="0" y="0" width="${FRAME}" height="${FRAME}"><rect width="${FRAME}" height="${FRAME}" fill="#fff"/><g fill="#000">${gapShapes(gaps)}</g></mask>`,
     attr: ` mask="url(#${id}-wear)"`,
   };
 };

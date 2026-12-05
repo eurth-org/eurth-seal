@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { compact, decodeSeal, encodeSeal, expand, sealFromLink, sealLink } from '../src/seal/link';
 import { cleanSeal, defaults } from '../src/seal/model';
 import { randomSeal } from '../src/seal/random';
+import { WORN } from '../src/seal/wear';
 import { rng } from '../src/seal/rng';
 
 const REAL = [
@@ -17,11 +18,11 @@ const REAL = [
   },
   {
     link: '1.eyJrIjoic3RhbXAiLCJyIjoibGQiLCJsIjoiTWluaXN0cnkgb2YgUGFwZXJ3b3JrIMK3IEFwcHJvdmVkIiwiZCI6Im1vbm9ncmFtIiwidCI6Ik1QIiwiaSI6InZpb2xldCIsIm8iOjAsInMiOjEyLCJ1IjoxfQ',
-    seal: { kind: 'stamp', legend: 'Ministry of Paperwork · Approved', rims: ['line', 'dotted'], device: 'monogram', letters: 'MP', ink: 'violet', worn: false, seed: 12, onDocument: true },
+    seal: { kind: 'stamp', legend: 'Ministry of Paperwork · Approved', rims: ['line', 'dotted'], device: 'monogram', letters: 'MP', ink: 'violet', bubbles: 0, seed: 12, onDocument: true },
   },
   {
     link: '1.eyJrIjoibmFtZSIsIm4iOiLlpKnkuIvlpKrlubMiLCJ2IjoiaW50YWdsaW8iLCJzIjo2fQ',
-    seal: { kind: 'name', chars: '天下太平', carve: 'intaglio', seed: 6 },
+    seal: { kind: 'name', chars: '天下太平', carve: 'intaglio', seed: 6, bubbles: 50 },
   },
 ];
 
@@ -31,6 +32,32 @@ describe('links made by version 1', () => {
       expect(decodeSeal(link)).toEqual(cleanSeal(seal));
     });
   }
+});
+
+describe('bubbles and wear in version 1 and 2 links', () => {
+  const v1 = (short: Record<string, unknown>): string => `1.${btoa(JSON.stringify(short)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')}`;
+
+  it('reads a version 1 stamp or name seal as worn or not, whatever its b says', () => {
+    expect(decodeSeal(v1({ k: 'stamp' }))!.bubbles).toBe(WORN);
+    expect(decodeSeal(v1({ k: 'stamp', o: 0 }))!.bubbles).toBe(0);
+    expect(decodeSeal(v1({ k: 'name', b: 40 }))!.bubbles).toBe(WORN);
+    expect(decodeSeal(v1({ k: 'stamp', o: 0, b: 40 }))!.bubbles).toBe(0);
+  });
+
+  it('reads a version 1 wax seal’s bubbles as they were', () => {
+    expect(decodeSeal(v1({ b: 40 }))!.bubbles).toBe(40);
+    expect(decodeSeal(v1({ k: 'pendant', o: 0, b: 12 }))!.bubbles).toBe(12);
+  });
+
+  it('starts a stamp or name seal at the usual wear, and says so only when it differs', () => {
+    expect(compact({ ...defaults, kind: 'stamp', bubbles: WORN })).toEqual({ k: 'stamp' });
+    expect(compact({ ...defaults, kind: 'name', bubbles: 0 })).toEqual({ k: 'name', b: 0 });
+    expect(compact({ ...defaults, kind: 'stamp', bubbles: 85 })).toEqual({ k: 'stamp', b: 85 });
+    for (const bubbles of [0, 1, WORN, 85, 100]) {
+      const seal = { ...defaults, kind: 'stamp' as const, bubbles };
+      expect(decodeSeal(encodeSeal(seal))).toEqual(seal);
+    }
+  });
 });
 
 describe('a seal in its link', () => {
@@ -57,7 +84,7 @@ describe('a seal in its link', () => {
 
   it('keeps the address in the query string, not after #', () => {
     const link = sealLink({ ...defaults, legend: 'Seal' }, 'https://seal.eurth.org/');
-    expect(link).toMatch(/^https:\/\/seal\.eurth\.org\/\?s=1\.[A-Za-z0-9_-]+$/);
+    expect(link).toMatch(/^https:\/\/seal\.eurth\.org\/\?s=2\.[A-Za-z0-9_-]+$/);
   });
 
   it('is someone else’s input: anything odd is cleaned or turned away', () => {
@@ -72,7 +99,7 @@ describe('a seal in its link', () => {
   });
 
   it('reads a link from a newer Seal as well as it can', () => {
-    const newer = `2.${btoa(JSON.stringify({ l: 'Seal of Vantmoor', zz: 'something new' })).replace(/=+$/, '')}`;
+    const newer = `3.${btoa(JSON.stringify({ l: 'Seal of Vantmoor', zz: 'something new' })).replace(/=+$/, '')}`;
     expect(decodeSeal(newer)).toEqual({ ...defaults, legend: 'Seal of Vantmoor' });
   });
 });

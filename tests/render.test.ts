@@ -127,10 +127,12 @@ describe('ink stamps and name seals', () => {
   });
 
   it('wear from the seed, and only when worn', () => {
-    const worn = renderSeal(seal({ kind: 'stamp', worn: true, legend: 'Approved' })).svg;
+    const worn = renderSeal(seal({ kind: 'stamp', bubbles: 50, legend: 'Approved' })).svg;
     expect(worn).toContain('mask="url(#seal-wear)"');
-    expect(renderSeal(seal({ kind: 'stamp', worn: false, legend: 'Approved' })).svg).not.toContain('seal-wear');
-    expect(renderSeal(seal({ kind: 'stamp', worn: true, legend: 'Approved', seed: 3 })).svg).not.toBe(worn);
+    expect(renderSeal(seal({ kind: 'stamp', bubbles: 0, legend: 'Approved' })).svg).not.toContain('seal-wear');
+    expect(renderSeal(seal({ kind: 'name', chars: '永安', bubbles: 0 })).svg).not.toContain('seal-wear');
+    expect(renderSeal(seal({ kind: 'name', chars: '永安', bubbles: 90 })).svg).toContain('seal-wear');
+    expect(renderSeal(seal({ kind: 'stamp', bubbles: 50, legend: 'Approved', seed: 3 })).svg).not.toBe(worn);
   });
 
   it('set a name seal’s characters as text, right column first', () => {
