@@ -1,10 +1,8 @@
 # Seal
 
-> A friendly note: Seal comes after Eurth's advent calendar: it opens on Boxing Day, 26 December 2026. The code is public, the site isn't. Please don't spoil the surprise before it opens.
+Seal makes wax seals and official stamps for fictional states, houses and offices: a seal pressed in wax onto the page, a pendant seal hanging from a ribbon, cords or a parchment tag, an ink stamp, or a square East Asian name seal in red paste. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, at [seal.eurth.org](https://seal.eurth.org).
 
-Seal makes wax seals and official stamps for fictional states, houses and offices: a seal pressed in wax onto the page, a pendant seal hanging from a ribbon, cords or a parchment tag, an ink stamp, or a square East Asian name seal in red paste. It is one of the free worldbuilding tools by [Eurth](https://eurth.org), a worldbuilding and roleplay community since 2004, and will live at seal.eurth.org.
-
-Status: built and passing every check of the handbook of `@eurth/style`; opens on 26 December 2026. See the [roadmap](roadmap.md), which also lists what's next, what each stage added and what's not planned.
+Status: live at [seal.eurth.org](https://seal.eurth.org) since 5 December 2026, passing every check of the handbook of `@eurth/style`. See the [roadmap](roadmap.md), which also lists what's next, what each stage added and what's not planned.
 
 ## Use
 
@@ -67,7 +65,7 @@ python3 -I tools/mark.py        # write src/assets/mark.svg
 
 ## Deployment
 
-The site runs as a Cloudflare Worker serving static assets on its custom domain (`wrangler.jsonc`). Until it launches it isn't deployed anywhere: `LAUNCH_AT` holds a placeholder, and CI and the nightly run deploy nothing before that time. The launch time is in `LAUNCH_AT` and in `tools.json` in `@eurth/style`, and `.github/workflows/launch.yml` opens the door at that time; after that, GitHub Actions deploys every push to `main` that passes. Deploying uses the organisation secret `CLOUDFLARE_API_TOKEN`.
+The site runs as a Cloudflare Worker serving static assets on its custom domain (`wrangler.jsonc`). It launched on 5 December 2026, the time in `LAUNCH_AT` and in `tools.json` in `@eurth/style`. GitHub Actions deploys every push to `main` that passes, and the nightly run deploys when a new `@eurth/style` or `@eurth/profile` arrives. Deploying uses the organisation secret `CLOUDFLARE_API_TOKEN`.
 
 ## Credits
 
