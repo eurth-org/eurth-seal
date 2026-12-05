@@ -1,9 +1,11 @@
 // The legend's fitting, against the worked examples in the guide (src/content/guide.ts,
 // "How the legend fits itself"). If a number here changes, the guide changes with it.
 import { describe, expect, it } from 'vitest';
-import { advance, FLOOR, fitLegend, MAX_SIZE, MAX_TRACKING, MAX_TWO_LINES, MIN_ONE_LINE, split, width } from '../src/seal/legend';
-import { pathLength } from '../src/seal/geometry';
-import { outline, SHAPE_IDS } from '../src/seal/shapes';
+import { advance, baseline, FLOOR, fitLegend, MAX_SIZE, MAX_TRACKING, MAX_TWO_LINES, MIN_ONE_LINE, split, width } from '../src/seal/legend';
+import { pathLength, pointAt } from '../src/seal/geometry';
+import { defaults } from '../src/seal/model';
+import { renderSeal } from '../src/seal/render';
+import { outline, SHAPE_IDS, type Shape } from '../src/seal/shapes';
 import { WORKED_LEGENDS } from '../src/content/worked';
 
 describe('measuring', () => {
@@ -123,5 +125,67 @@ describe('splitting into two lines', () => {
     const [a, b] = split('W'.repeat(60), 600, 500, 1.7);
     expect(a.length + b.length).toBe(60);
     expect(a.length).toBeGreaterThan(b.length);
+  });
+});
+
+describe('corners (SEAL-01, Nosrama’s test of 5 December 2026)', () => {
+  const NOSRAMA = 'I MADE THIS SEAL USING THE SEAL TOOL MAKER';
+  const LONGER = `${NOSRAMA} AND THEN I MADE ANOTHER ONE BECAUSE IT WAS FUN`;
+
+  /** The sharpest turn between two points a letter's width apart (a fifth of an em) along a baseline. */
+  function sharpestTurn(shape: Shape, inset: number, size: number): number {
+    const line = baseline(shape, inset, size);
+    const total = pathLength(line);
+    const step = size * 0.2;
+    let worst = 0;
+    for (let d = 0; d < total; d += step) {
+      const a = pointAt(line, d).angle;
+      const b = pointAt(line, d + step).angle;
+      worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))));
+    }
+    return worst;
+  }
+
+  it('turns the baseline through every corner a little at a time, never a quarter turn at once', () => {
+    for (const shape of SHAPE_IDS) {
+      for (const legend of [NOSRAMA, LONGER]) {
+        const fit = fitLegend(legend, 'cross', shape);
+        for (const line of fit.lines) {
+          // Within a fifth of an em the baseline turns by less than 15°: a letter leans only a
+          // little more than the one before it. A sharp corner turned 90° in one step. (The
+          // sharpest left is a shield's own curve below its shoulder, on the inner line.)
+          expect(sharpestTurn(shape, line.inset, fit.size), `${shape}, ${legend.length} letters`).toBeLessThan((15 * Math.PI) / 180);
+        }
+      }
+    }
+  });
+
+  it('sets Nosrama’s legend on one line on a square and a shield, and a longer one on two', () => {
+    for (const shape of ['square', 'shield'] as const) {
+      const one = fitLegend(NOSRAMA, 'cross', shape);
+      expect(one.lines.map((l) => l.text)).toEqual([NOSRAMA]);
+      expect(one.squeezed).toBe(false);
+      const two = fitLegend(LONGER, 'cross', shape);
+      expect(two.lines).toHaveLength(2);
+      expect(two.lines.map((l) => l.text).join(' ')).toBe(LONGER);
+      expect(two.squeezed).toBe(false);
+    }
+  });
+
+  it('keeps the legend real text, on a baseline with its corners rounded', () => {
+    const svg = renderSeal({ ...defaults, shape: 'square', legend: NOSRAMA }).svg;
+    expect(svg).toContain(`>${NOSRAMA}</textPath>`);
+    const d = /<path id="[^"]*-legend-0" d="([^"]+)"/.exec(svg)?.[1] ?? '';
+    expect(d).toMatch(/A(\d+(\.\d+)?) /);
+    // The square's legend turns its corners on arcs of a radius in step with its letters.
+    expect(Number(/A(\d+(?:\.\d+)?) /.exec(d)?.[1])).toBeGreaterThan(20);
+  });
+
+  it('starts a pointed oval’s legend at its top point, rounded off', () => {
+    const fit = fitLegend(NOSRAMA, 'cross', 'vesica');
+    const line = baseline('vesica', fit.lines[0]!.inset, fit.size);
+    const start = pointAt(line, 0);
+    expect(start.p[0]).toBeCloseTo(200, 5);
+    expect(Math.abs(start.angle)).toBeLessThan(0.05);
   });
 });

@@ -40,10 +40,10 @@ export const WORKED_LEGENDS: readonly WorkedLegend[] = [
     text: 'THE GREAT SEAL OF THE REPUBLIC OF VANTMOOR',
     shape: 'vesica',
     width: 25.835,
-    size: 16.03,
-    spacing: 2.24,
+    size: 15.85,
+    spacing: 2.22,
     lines: ['THE GREAT SEAL OF THE REPUBLIC OF VANTMOOR'],
-    note: 'The same words on a pointed oval: its rim is shorter (533 units), so the letters are smaller, but still one line.',
+    note: 'The same words on a pointed oval: its baseline is shorter (527 units, its two points rounded off so the letters can turn), so the letters are smaller, but still one line.',
   },
   {
     text: 'SIGILLUM COMMUNE CIVITATIS HESPERWICENSIS ET OMNIUM INSULARUM EIUSDEM',

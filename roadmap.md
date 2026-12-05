@@ -11,6 +11,12 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
 
+## 5 December 2026: Nosrama's test
+
+Tickets SEAL-01 to SEAL-10 from Nosrama's test in a Discord DM the day Seal launched (feedback log, 8 onwards).
+
+- **Legends turn corners (SEAL-01):** on a square, a shield and a pointed oval the legend's baseline is rounded off at every corner, starting 1.5 ems before it (`ROUNDING`, `baseline()` in `src/seal/legend.ts`, `roundCorners()` in `geometry.ts`), so the letters lean into the corner one by one. "I MAD | E THIS" now reads "I MADE THIS". The rims keep their own corners; the legend stays real text. Tested: nowhere does the baseline turn more than 15° in a fifth of an em, on any shape, on one line or two. The vesica's worked example in the guide shrinks a little (16.03 to 15.85), as its baseline is shorter without the points.
+
 ## 5 December 2026: launched
 
 - **Live at seal.eurth.org,** on Stijn's "Push to live", three weeks before the Boxing Day date set on 2 December (feedback log, 7). `LAUNCH_AT` and `tools.json` in `@eurth/style` 1.15.3 both say 5 December 2026, 00:00 Brussels time; the launch workflow is gone, since CI now deploys every passing push to `main`. The hub lists it the same day: its `seal` section, its mark and its first release (eurth-tools).

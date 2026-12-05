@@ -155,3 +155,99 @@ export function radialProfile(outline: Outline, centre: Point): (angle: number) 
     return x.r + (y.r - x.r) * t;
   };
 }
+
+// —— Rounding corners ——————————————————————————————————————————————————————————————————————
+
+const SAMPLES = 200;
+
+/** The direction a segment runs at its parameter t, in radians. */
+function direction(s: Segment, t: number): number {
+  const e = 1e-4;
+  const a = segmentPoint(s, Math.max(0, t - e));
+  const b = segmentPoint(s, Math.min(1, t + e));
+  return Math.atan2(b[1] - a[1], b[0] - a[0]);
+}
+
+/** How long a segment is, measured finely. */
+function segmentLength(s: Segment): number {
+  if (s.k === 'L') return Math.hypot(s.to[0] - s.from[0], s.to[1] - s.from[1]);
+  let length = 0;
+  let last = segmentPoint(s, 0);
+  for (let i = 1; i <= SAMPLES; i++) {
+    const p = segmentPoint(s, i / SAMPLES);
+    length += Math.hypot(p[0] - last[0], p[1] - last[1]);
+    last = p;
+  }
+  return length;
+}
+
+/** The parameter a distance along a segment from its start. */
+function paramAt(s: Segment, distance: number): number {
+  if (s.k === 'L') return distance / (segmentLength(s) || 1);
+  let length = 0;
+  let last = segmentPoint(s, 0);
+  for (let i = 1; i <= SAMPLES; i++) {
+    const p = segmentPoint(s, i / SAMPLES);
+    const step = Math.hypot(p[0] - last[0], p[1] - last[1]);
+    if (length + step >= distance) return (i - 1 + (distance - length) / (step || 1)) / SAMPLES;
+    length += step;
+    last = p;
+  }
+  return 1;
+}
+
+/** The part of a segment between two of its parameters. */
+function piece(s: Segment, t0: number, t1: number): Segment {
+  if (s.k === 'L') return { k: 'L', from: segmentPoint(s, t0), to: segmentPoint(s, t1) };
+  if (s.k === 'A') return { ...s, a0: s.a0 + (s.a1 - s.a0) * t0, a1: s.a0 + (s.a1 - s.a0) * t1 };
+  // A quadratic's own control point for the piece, by blossoming.
+  const w0 = (1 - t0) * (1 - t1);
+  const w1 = (1 - t0) * t1 + t0 * (1 - t1);
+  const w2 = t0 * t1;
+  const c: Point = [w0 * s.from[0] + w1 * s.c[0] + w2 * s.to[0], w0 * s.from[1] + w1 * s.c[1] + w2 * s.to[1]];
+  return { k: 'Q', from: segmentPoint(s, t0), c, to: segmentPoint(s, t1) };
+}
+
+/** A corner is where the outline turns by more than this between one segment and the next. */
+const CORNER = 0.2;
+
+/**
+ * The outline with its corners rounded: wherever one segment meets the next at an angle, both
+ * are cut back by `cut` (never more than 40% of either) and joined by a quadratic curve whose
+ * control point is the old corner, so the direction turns smoothly. Text set along it turns
+ * through the corner letter by letter instead of all at once. A corner at the very start is
+ * shared between the start and the end, so the outline still starts at the same point.
+ */
+export function roundCorners(outline: Outline, cut: number): Outline {
+  const segs = outline.segments;
+  const n = segs.length;
+  if (!n || cut <= 0) return outline;
+  const turn = (i: number): boolean => {
+    const d = direction(segs[(i + 1) % n]!, 0) - direction(segs[i]!, 1);
+    return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) > CORNER;
+  };
+  // Corner i sits at the end of segment i.
+  const corners = segs.map((_, i) => turn(i));
+  if (!corners.some(Boolean)) return outline;
+  const lengths = segs.map(segmentLength);
+  const out: Segment[] = [];
+  let opening: Segment | null = null;
+  const trimmed = segs.map((s, i) => {
+    const len = lengths[i]!;
+    const head = corners[(i - 1 + n) % n] ? Math.min(cut, 0.4 * len) : 0;
+    const tail = corners[i] ? Math.min(cut, 0.4 * len) : 0;
+    return { seg: piece(s, paramAt(s, head), paramAt(s, len - tail)), head, tail };
+  });
+  for (let i = 0; i < n; i++) {
+    out.push(trimmed[i]!.seg);
+    if (!corners[i]) continue;
+    const next = trimmed[(i + 1) % n]!.seg;
+    const join: Segment = { k: 'Q', from: segmentPoint(trimmed[i]!.seg, 1), c: segmentPoint(segs[i]!, 1), to: segmentStart(next) };
+    if (i === n - 1) {
+      // The corner at the start: half the join opens the outline, half closes it.
+      opening = piece(join, 0.5, 1);
+      out.push(piece(join, 0, 0.5));
+    } else out.push(join);
+  }
+  return { segments: opening ? [opening, ...out] : out };
+}

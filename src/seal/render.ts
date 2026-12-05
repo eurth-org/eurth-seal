@@ -13,7 +13,7 @@ import { describe, type DescribeContext } from './describe';
 import { chargeSvg, FONT, monogramSvg, pictureSvg, starPath, xml, yurtSvgIn, type Box } from './device';
 import { PENDANT_SPILL, waxEdge, WAX_SPILL } from './edge';
 import { openPathData, pathData, pointAt, r2 } from './geometry';
-import { CAP, fitLegend, type FittedLegend } from './legend';
+import { baseline, CAP, fitLegend, type FittedLegend } from './legend';
 import { hasWax, legendText, shapeOf, type Seal } from './model';
 import { stream, between } from './rng';
 import { OUTER_RIM, rimSvg } from './rims';
@@ -85,7 +85,7 @@ function markSvg(seal: Seal, l: Layout, colour: string): string {
   const line = l.legend.lines[0];
   if (!line || seal.mark === 'none') return '';
   const size = l.legend.size;
-  const top = pointAt(outline(l.shape, line.inset), 0).p;
+  const top = pointAt(baseline(l.shape, line.inset, size), 0).p;
   const cx = top[0];
   const cy = top[1] - (CAP * size) / 2;
   if (seal.mark === 'star') return `<path d="${starPath(cx, cy, size * 0.4)}" fill="${colour}"/>`;
@@ -99,7 +99,7 @@ function legendSvg(id: string, l: Layout, colour: string): { defs: string; body:
   let body = '';
   l.legend.lines.forEach((line, i) => {
     const pid = `${id}-legend-${i}`;
-    defs += `<path id="${pid}" d="${openPathData(outline(l.shape, line.inset))}"/>`;
+    defs += `<path id="${pid}" d="${openPathData(baseline(l.shape, line.inset, l.legend.size))}"/>`;
     body += `<text font-family="${FONT}" font-weight="700" font-size="${r2(l.legend.size)}" fill="${colour}"><textPath href="#${pid}" startOffset="${r2(line.start)}" textLength="${r2(line.length)}" lengthAdjust="${l.legend.squeezed ? 'spacingAndGlyphs' : 'spacing'}">${xml(line.text)}</textPath></text>`;
   });
   return { defs, body };

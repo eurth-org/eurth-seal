@@ -15,7 +15,7 @@ import { anatomy, dataUrl, matrixAndImpression, readingOrder } from '../content/
 import { WORKED_EDGES, WORKED_LEGENDS } from '../content/worked';
 import { picture } from '../lib/pictures';
 import { describe as describeSeal } from '../seal/describe';
-import { FLOOR, MAX_SIZE, MAX_TWO_LINES, MIN_ONE_LINE } from '../seal/legend';
+import { FLOOR, MAX_SIZE, MAX_TWO_LINES, MIN_ONE_LINE, ROUNDING } from '../seal/legend';
 import { cleanSeal, type Seal } from '../seal/model';
 import { SHAPES } from '../seal/shapes';
 import { WAX_SPILL } from '../seal/edge';
@@ -255,7 +255,8 @@ const sections = [
         Seal draws every seal in a frame of 400 by 400 units. The legend is measured in ems, the width of its letters at size 1, from the widths of bold capitals. It is set on one line
         if it can be at {MIN_ONE_LINE} units or larger, with its letters a seventh of an em apart; never larger than {MAX_SIZE}; a short legend at {MAX_SIZE} has its letters spread up
         to half an em apart to fill the ring. Below {MIN_ONE_LINE} it takes a second, inner line, split between words where both lines fill most evenly, at up to {MAX_TWO_LINES}; and
-        nothing is ever smaller than {FLOOR}. These are the worked examples the tests check:
+        nothing is ever smaller than {FLOOR}. On a square, a shield or a pointed oval the line the letters stand on is rounded off at each corner, starting {ROUNDING} ems before it, so the
+        letters lean into a corner one at a time, as an engraver would cut them, instead of jumping a quarter turn between two letters. These are the worked examples the tests check:
       </p>
       <div class="eu-scroll">
         <table>

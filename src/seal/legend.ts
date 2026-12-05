@@ -19,9 +19,9 @@
  * the size is found by a few rounds of refinement. All sizes are in the seal's 400-unit frame.
  * The guide's worked examples are tested against this module.
  */
-import { pathLength } from './geometry';
+import { pathLength, roundCorners, type Outline } from './geometry';
 import type { Mark } from './model';
-import { outline, type Shape } from './shapes';
+import { CENTRE, outline, type Shape } from './shapes';
 
 export const MAX_SIZE = 30;
 export const MIN_ONE_LINE = 15;
@@ -39,6 +39,18 @@ export const MARK_SPACE = 1.7;
 export const OPEN_SPACE = 0.8;
 /** Between two lines, in ems. */
 export const LINE_GAP = 0.42;
+/**
+ * How far before and after a corner the baseline starts to turn, in ems. A square, a shield
+ * and a pointed oval have corners; the legend's baseline rounds them, so its letters lean
+ * into a corner one by one instead of jumping a quarter turn between two of them.
+ */
+export const ROUNDING = 1.5;
+
+/** The baseline a legend runs along: the shape's outline at that inset, its corners rounded. */
+export function baseline(shape: Shape, inset: number, size: number): Outline {
+  const cut = ROUNDING * size;
+  return roundCorners(outline(shape, inset, 1, CENTRE, cut), cut);
+}
 
 // Advances of bold capitals, digits and common signs, per 1000 units of the em.
 const BOLD: Record<string, number> = {
@@ -129,7 +141,7 @@ export function split(text: string, outer: number, inner: number, space: number)
 }
 
 function layLine(text: string, size: number, inset: number, shape: Shape, space: number): LegendLine & { squeeze: boolean } {
-  const total = pathLength(outline(shape, inset));
+  const total = pathLength(baseline(shape, inset, size));
   const room = total - space * size;
   const natural = size * width(text);
   const n = gaps(text);
@@ -157,7 +169,7 @@ export function fitLegend(rawText: string, mark: Mark, shape: Shape): FittedLege
   // One line: the size that fills the ring, refined as the ring moves in with the size.
   let size = MAX_SIZE;
   for (let i = 0; i < 6; i++) {
-    const total = pathLength(outline(shape, baselines(size, 1)[0]!));
+    const total = pathLength(baseline(shape, baselines(size, 1)[0]!, size));
     size = Math.min(MAX_SIZE, fillSize(text, total, space));
   }
   if (size >= MIN_ONE_LINE) {
@@ -170,8 +182,8 @@ export function fitLegend(rawText: string, mark: Mark, shape: Shape): FittedLege
   size = MAX_TWO_LINES;
   for (let i = 0; i < 6; i++) {
     const [b1, b2] = baselines(size, 2) as [number, number];
-    const outer = pathLength(outline(shape, b1));
-    const inner = pathLength(outline(shape, b2));
+    const outer = pathLength(baseline(shape, b1, size));
+    const inner = pathLength(baseline(shape, b2, size));
     parts = split(text, outer, inner, space);
     size = Math.min(MAX_TWO_LINES, fillSize(parts[0], outer, space), fillSize(parts[1], inner, OPEN_SPACE));
   }

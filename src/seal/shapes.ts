@@ -82,9 +82,10 @@ function square(c: Point, s: number, rc: number): Segment[] {
 
 /**
  * The outline of a shape, `inset` units inside its outer edge, scaled by `scale` (1 is the
- * seal's own size), round `centre`.
+ * seal's own size), round `centre`. `corner` asks a square for rounder corners: at least that
+ * radius (the legend's baseline, so its letters turn through the corners).
  */
-export function outline(shape: Shape, inset = 0, scale = 1, centre: Point = CENTRE): Outline {
+export function outline(shape: Shape, inset = 0, scale = 1, centre: Point = CENTRE, corner = 0): Outline {
   const { a: A, b: B } = HALF[shape];
   const a = A * scale - inset;
   const b = B * scale - inset;
@@ -98,7 +99,7 @@ export function outline(shape: Shape, inset = 0, scale = 1, centre: Point = CENT
     case 'shield':
       return { segments: shield(centre, a, -B * scale + inset, 0.12 * B * scale, B * scale - inset * 1.9) };
     case 'square':
-      return { segments: square(centre, a, Math.max(3, 14 * scale - inset * 0.6)) };
+      return { segments: square(centre, a, Math.min(a * 0.6, Math.max(3, 14 * scale - inset * 0.6, corner))) };
   }
 }
 
