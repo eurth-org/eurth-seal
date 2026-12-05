@@ -8,13 +8,12 @@ Three parts: what comes next, what each stage added (newest first), and what's n
 
 **Pick up here:** Seal is live at seal.eurth.org since 5 December 2026. What is left:
 
-- **The hub:** `src/data/sections.json` in eurth-tools needs a `seal` line (see its own roadmap).
 - **Check the pressing by eye** in a visible browser window, with sound on: it was checked by script in a hidden pane (the die comes down, the wax spreads, the die lifts and is removed), where frames run slowly.
 - **Safari and Firefox, by hand:** checked in Chrome only. Look at the legend on its `textPath` (Safari's `textLength` handling) and at arms pressed in through the SVG filter.
 
 ## 5 December 2026: launched
 
-- **Live at seal.eurth.org,** on Stijn's "Push to live", three weeks before the Boxing Day date set on 2 December (feedback log, 7). `LAUNCH_AT` and `tools.json` in `@eurth/style` 1.15.3 both say 5 December 2026, 00:00 Brussels time; the launch workflow is gone, since CI now deploys every passing push to `main`.
+- **Live at seal.eurth.org,** on Stijn's "Push to live", three weeks before the Boxing Day date set on 2 December (feedback log, 7). `LAUNCH_AT` and `tools.json` in `@eurth/style` 1.15.3 both say 5 December 2026, 00:00 Brussels time; the launch workflow is gone, since CI now deploys every passing push to `main`. The hub lists it the same day: its `seal` section, its mark and its first release (eurth-tools).
 
 ## 2 December 2026: in the suite's packages
 
