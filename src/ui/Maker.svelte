@@ -39,6 +39,7 @@
   import { press } from './press';
   import SealPeek from './SealPeek.svelte';
   import { keepInRange, keptNote } from './range';
+  import { fitTips } from './tipfit';
   import { MAX_BUBBLES } from '../seal/bubbles';
 import { WORN } from '../seal/wear';
 
@@ -127,6 +128,8 @@ import { WORN } from '../seal/wear';
     const arrived = decodeSeal(new URLSearchParams(location.search).get(PARAM));
     if (arrived) seal = arrived;
     ready = true;
+    // Tooltips stay on the screen, on phones too.
+    return fitTips();
   });
 
   // The address bar follows the seal, so the link can be copied from there too.
@@ -628,6 +631,11 @@ import { WORN } from '../seal/wear';
 </div>
 
 <style>
+  /* Tooltips no wider than the room on their side (set by ./tipfit as each one shows). */
+  :global(:root [data-tip]:hover::after, :root [data-tip]:focus-visible::after) {
+    max-width: min(320px, 80vw, var(--tip-room, 100vw));
+  }
+
   .maker {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
