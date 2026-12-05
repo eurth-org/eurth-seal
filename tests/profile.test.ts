@@ -7,6 +7,8 @@ import { legendName, nationOf, profileArt, sealFromProfile, sealSection, withSea
 import { describe as describeSeal } from '../src/seal/describe';
 import { renderSeal } from '../src/seal/render';
 import { markdown, wikiFileName, wikitext, wikiText } from '../src/seal/exports';
+import { sample } from '../src/pages/sample/calderwyn.eurth.json';
+import { unlaunchedTools } from '@eurth/style/build';
 
 const example = (name: string): EurthProfile => {
   const result = parseProfile(readFileSync(`node_modules/@eurth/profile/examples/${name}.eurth.json`, 'utf8'));
@@ -125,13 +127,20 @@ describe('text to take away', () => {
 });
 
 describe('the sample nation behind “Try Calderwyn” (SEAL-04)', () => {
-  it('has arms and a flag to press in, and a name for the legend', () => {
-    const calderwyn = example('calderwyn');
-    const art = profileArt(calderwyn);
+  it('is a valid profile with arms and a flag to press in, and a name for the legend', () => {
+    const result = parseProfile(JSON.stringify(sample()));
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const art = profileArt(result.profile);
     expect(art.arms).toMatch(/^data:image\/svg\+xml/);
     expect(art.flag).toMatch(/^data:image\/svg\+xml/);
-    expect(nationOf(calderwyn)).toBe('Calderwyn');
-    const { seal } = sealFromProfile(calderwyn, { ...defaults, device: 'flag' });
+    expect(nationOf(result.profile)).toBe('Calderwyn');
+    const { seal } = sealFromProfile(result.profile, { ...defaults, device: 'flag' });
     expect(seal.legend).toBe('Seal of the Kingdom of Calderwyn');
+  });
+
+  it('links no tool that hasn’t launched', () => {
+    const text = JSON.stringify(sample());
+    for (const tool of unlaunchedTools()) expect(text).not.toContain(new URL(tool.url).host);
   });
 });

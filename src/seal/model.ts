@@ -3,6 +3,7 @@
  * file, so `clean()` turns anything at all into a safe seal: every value is checked and
  * clamped, unknown keys are dropped, and missing ones take their defaults.
  */
+import { MAX_BUBBLES } from './bubbles';
 import { CHARGE_IDS } from './catalogue';
 import { MAX_SEED } from './rng';
 import { SHAPE_IDS, type Shape } from './shapes';
@@ -56,6 +57,8 @@ export interface Seal {
   carve: Carve;
   /** Where the wax edge and the wear come from. The same seed always makes the same seal. */
   seed: number;
+  /** How many bubbles and worn spots the wax has, from 0 (clean) to 100. */
+  bubbles: number;
   /** Shown at the foot of a document, with ruled lines and a signature line. */
   onDocument: boolean;
 }
@@ -80,6 +83,7 @@ export const defaults: Seal = {
   chars: '',
   carve: 'relief',
   seed: 2004,
+  bubbles: 0,
   onDocument: false,
 };
 
@@ -109,6 +113,12 @@ function cleanRims(value: unknown): RimStyle[] {
   return rims.length ? rims : [...defaults.rims];
 }
 
+/** A whole number from 0 to 100; anything else is clean wax. */
+export function cleanBubbles(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return defaults.bubbles;
+  return Math.max(0, Math.min(MAX_BUBBLES, Math.round(value)));
+}
+
 function cleanSeed(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return defaults.seed;
   const n = Math.floor(Math.abs(value));
@@ -135,6 +145,7 @@ export function cleanSeal(value: unknown): Seal {
     chars: cleanChars(v.chars),
     carve: oneOf(CARVE_IDS, v.carve, defaults.carve),
     seed: cleanSeed(v.seed),
+    bubbles: cleanBubbles(v.bubbles),
     onDocument: typeof v.onDocument === 'boolean' ? v.onDocument : defaults.onDocument,
   };
 }

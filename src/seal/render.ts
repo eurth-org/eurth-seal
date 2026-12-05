@@ -11,6 +11,7 @@ import { CHARGE_IDS, DRAWN_IN_CODE, chargeInfo } from './catalogue';
 import { artCredits } from './charges/credits';
 import { describe, type DescribeContext } from './describe';
 import { chargeSvg, FONT, monogramSvg, pictureSvg, starPath, xml, yurtSvgIn, type Box } from './device';
+import { bubbleShapes, waxMarks } from './bubbles';
 import { PENDANT_SPILL, waxEdge, WAX_SPILL } from './edge';
 import { openPathData, pathData, pointAt, r2 } from './geometry';
 import { baseline, CAP, fitLegend, type FittedLegend } from './legend';
@@ -190,11 +191,22 @@ export function sealParts(seal: Seal, options: RenderOptions = {}): { defs: stri
     return { defs: f.defs + wear.defs, body: `<g class="seal-matrix"${wear.attr}>${f.body}</g>` };
   }
   const wax = waxOf(seal.wax);
-  const edge = waxEdge(l.shape, seal.seed, seal.kind === 'pendant' ? PENDANT_SPILL : WAX_SPILL);
+  const rule = seal.kind === 'pendant' ? PENDANT_SPILL : WAX_SPILL;
+  const edge = waxEdge(l.shape, seal.seed, rule);
   const f = face(seal, l, wax.wax, wax.pressed, id, art);
+  const marks = waxMarks(l.shape, seal.seed, rule, seal.bubbles);
+  const worn = marks.worn.length
+    ? {
+        defs: `<mask id="${id}-worn" maskUnits="userSpaceOnUse" x="0" y="0" width="${FRAME}" height="${FRAME}"><rect width="${FRAME}" height="${FRAME}" fill="#fff"/><g fill="#000">${gapShapes(marks.worn)}</g></mask>`,
+        attr: ` mask="url(#${id}-worn)"`,
+      }
+    : { defs: '', attr: '' };
+  const spilled = marks.spilled.length ? `<g class="seal-bubbles">${bubbleShapes(marks.spilled, wax.pressed)}</g>` : '';
+  const field = marks.field.length ? bubbleShapes(marks.field, wax.wax) : '';
+  const raised = worn.attr ? `<g${worn.attr}>${f.body}</g>` : f.body;
   return {
-    defs: f.defs,
-    body: `<path class="seal-wax" d="${edge.d}" fill="${wax.wax}"${wax.edged ? ` stroke="${wax.pressed}" stroke-width="2"` : ''}/><g class="seal-matrix"><path d="${pathData(outline(l.shape, 0))}" fill="${wax.pressed}"/>${f.body}</g>`,
+    defs: f.defs + worn.defs,
+    body: `<path class="seal-wax" d="${edge.d}" fill="${wax.wax}"${wax.edged ? ` stroke="${wax.pressed}" stroke-width="2"` : ''}/>${spilled}<g class="seal-matrix"><path d="${pathData(outline(l.shape, 0))}" fill="${wax.pressed}"/>${field}${raised}</g>`,
   };
 }
 

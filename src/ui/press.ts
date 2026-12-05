@@ -46,14 +46,20 @@ export async function press(holder: HTMLElement, seal: Seal): Promise<void> {
   die.innerHTML = `<rect x="${CENTRE[0] - 26}" y="${handleTop}" width="52" height="${CENTRE[1] - HALF[shape].b - handleTop + 8}" rx="10" fill="${METAL.edge}"/><path d="${pathData(outline(shape, 0))}" fill="${METAL.face}" stroke="${METAL.edge}" stroke-width="6"/>`;
   target.appendChild(die);
 
-  // Before the press the wax is a pool, and stamps show nothing yet.
+  // Before the press the wax is a pool, and stamps show nothing yet. The bubbles in the spilled
+  // wax wait until it has spread, or they would sit outside the pool.
+  const bubbles = svg.querySelector<SVGGElement>('.seal-bubbles');
+  bubbles?.setAttribute('visibility', 'hidden');
   if (wax) wax.setAttribute('d', smoothPath(edgePoints(shape, spill, 0.25)));
   if (!wax) impression?.setAttribute('visibility', 'hidden');
 
   const lifted = 'translate(0px, -480px)';
   const down = die.animate([{ transform: lifted }, { transform: 'translate(0px, 0px)' }], { duration: DOWN, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
   await down.finished.catch(() => undefined);
-  if (mine !== running) return die.remove();
+  if (mine !== running) {
+    bubbles?.removeAttribute('visibility');
+    return die.remove();
+  }
   thud();
   impression?.removeAttribute('visibility');
 
@@ -70,6 +76,7 @@ export async function press(holder: HTMLElement, seal: Seal): Promise<void> {
       requestAnimationFrame(step);
     });
     if (wax.isConnected) wax.setAttribute('d', finalEdge);
+    bubbles?.removeAttribute('visibility');
   } else {
     await new Promise((done) => setTimeout(done, 120));
   }

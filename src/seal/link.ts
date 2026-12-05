@@ -31,6 +31,7 @@ const KEYS = {
   chars: 'n',
   carve: 'v',
   seed: 's',
+  bubbles: 'b',
   onDocument: 'u',
 } as const satisfies Record<keyof Seal, string>;
 

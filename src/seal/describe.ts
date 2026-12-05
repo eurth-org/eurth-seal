@@ -75,7 +75,14 @@ export function describe(seal: Seal, context: DescribeContext = {}): string {
   const wax = waxOf(seal.wax);
   const how = seal.kind === 'pendant' ? `hanging from ${HANG_WORDS[seal.hang]}` : 'pressed onto the page';
   const kind = seal.kind === 'pendant' ? 'pendant seal' : 'seal';
-  return `${article(shape)[0]!.toUpperCase()}${article(shape).slice(1)} ${shape} ${kind} in ${wax.words}, ${how}, with ${rimWords(seal)}. ${legendWords(seal)} ${middle}`;
+  return `${article(shape)[0]!.toUpperCase()}${article(shape).slice(1)} ${shape} ${kind} in ${wax.words}, ${how}, with ${rimWords(seal)}. ${legendWords(seal)} ${middle}${bubbleWords(seal.bubbles)}`;
+}
+
+/** Bubbles and wear in the wax, in words: nothing for clean wax. */
+export function bubbleWords(amount: number): string {
+  if (amount <= 0) return '';
+  const how = amount <= 33 ? 'a few air bubbles' : amount <= 66 ? 'air bubbles' : 'many air bubbles';
+  return ` The wax has ${how}, and its raised parts are worn in places.`;
 }
 
 /** A short name for the seal, for file names and captions: "Seal of Vantmoor". */

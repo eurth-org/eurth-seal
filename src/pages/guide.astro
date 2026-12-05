@@ -16,6 +16,7 @@ import { WORKED_EDGES, WORKED_LEGENDS } from '../content/worked';
 import { picture } from '../lib/pictures';
 import { describe as describeSeal } from '../seal/describe';
 import { FLOOR, MAX_SIZE, MAX_TWO_LINES, MIN_ONE_LINE, ROUNDING } from '../seal/legend';
+import { MAX_BUBBLES } from '../seal/bubbles';
 import { cleanSeal, type Seal } from '../seal/model';
 import { SHAPES } from '../seal/shapes';
 import { WAX_SPILL } from '../seal/edge';
@@ -40,6 +41,10 @@ const intaglio = picture(seal({ kind: 'name', chars: '永安', carve: 'intaglio'
 const stamp = picture(seal({ kind: 'stamp', shape: 'oval', legend: 'Customs · Calderwyn · Entry', rims: ['line', 'line'], device: 'charge', charge: 'anchor', ink: 'blue', seed: 2026, onDocument: true }));
 const described = seal({ kind: 'pendant', hang: 'cords', legend: 'Sigillum Regis Hesperwici et Insularum', rims: ['rope', 'line'], device: 'charge', charge: 'crown', wax: 'green', seed: 1215 });
 const worked = WORKED_LEGENDS.map((w) => ({ ...w, ...picture(seal({ legend: w.text, shape: w.shape, device: 'none', seed: 3 }), { document: false }) }));
+const aged = [0, 40, 100].map((bubbles) => ({
+  caption: bubbles ? `Seed 1848, Bubbles and wear at ${bubbles}.` : 'Seed 1848, clean.',
+  ...picture(seal({ legend: 'The Great Seal of the Republic of Vantmoor', rims: ['beaded', 'line'], device: 'charge', charge: 'sun', seed: 1848, bubbles }), { document: false }),
+}));
 const edges = WORKED_EDGES.map((e) => ({ ...e, ...picture(seal({ device: 'none', rims: ['line'], seed: e.seed }), { document: false }) }));
 const shapeName = (id: string) => (SHAPES.find((s) => s.id === id)?.name ?? id).toLowerCase();
 
@@ -296,6 +301,20 @@ const sections = [
           edges.map((e) => (
             <Figure caption={`Seed ${e.seed}: spills from ${e.least.toFixed(1)} to ${e.most.toFixed(1)} units. ${e.note}`}>
               <a href={e.href}><img src={e.src} alt={e.alt} width={e.width} height={e.height} loading="lazy" /></a>
+            </Figure>
+          ))
+        }
+      </div>
+      <p>
+        The seed also places the bubbles and wear, when Bubbles and wear is above 0: air caught in the wax as it was poured, shown as dots and small rings in the spilled wax, pits in
+        the field the matrix pressed down, and spots worn off the raised rims, letters and device. The slider decides how many, from none to {MAX_BUBBLES}; the seed decides where. They
+        use the wax’s own two tones and nothing else, and they never move the edge, so the same seed with more bubbles is still the same seal, only older.
+      </p>
+      <div class="eu-figures">
+        {
+          aged.map((a) => (
+            <Figure caption={a.caption}>
+              <img src={a.src} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
             </Figure>
           ))
         }

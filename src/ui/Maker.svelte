@@ -14,7 +14,7 @@
   import { faCheck, faChevronDown, faChevronUp, faCrown, faDroplet, faFileExport, faFileImport, faFileLines, faFont, faRotateLeft, faShapes, faShareNodes, faStamp } from '@fortawesome/free-solid-svg-icons';
   import { parseProfile, pickProfile, type EurthProfile, type ProfileError } from '@eurth/profile';
   import ProfileButtons from '@eurth/profile/ProfileButtons.svelte';
-  import { calm, download, fileSlug, pictureFilename, svgToPicture, toast } from '@eurth/style';
+  import { calm, download, fileSlug, niceWatcher, pictureFilename, svgToPicture, toast } from '@eurth/style';
   import ExportPanel, { type ExportFormat } from '@eurth/style/components/ExportPanel.svelte';
   import Icon from '@eurth/style/components/Icon.svelte';
   import Line from '@eurth/style/components/Line.svelte';
@@ -37,6 +37,8 @@
   import { SHAPES } from '../seal/shapes';
   import { INKS, WAXES } from '../seal/wax';
   import { press } from './press';
+  import { keepInRange, keptNote } from './range';
+  import { MAX_BUBBLES } from '../seal/bubbles';
 
   let {
     siteName,
@@ -139,6 +141,28 @@
     approved = now;
   });
 
+  // SEAL-07: how many bubbles and worn spots. The number box keeps to the slider's limits and
+  // says so; past a limit it does one full spin (SEAL-09), and the suite says "Nice." at 69
+  // (SEAL-10). Nothing moves for reduced motion.
+  let bubblesRange: HTMLInputElement | undefined = $state();
+  let spinning = $state(false);
+  const nice = niceWatcher();
+  $effect(() => nice(seal.bubbles, () => bubblesRange));
+
+  function typedBubbles(box: HTMLInputElement) {
+    const n = Number(box.value);
+    if (box.value === '' || !Number.isFinite(n)) {
+      box.value = String(seal.bubbles);
+      return;
+    }
+    const kept = keepInRange(n, 0, MAX_BUBBLES);
+    box.value = String(kept.value);
+    seal.bubbles = kept.value;
+    if (!kept.past) return;
+    toast(keptNote('Bubbles and wear', kept, 0, MAX_BUBBLES));
+    if (!calm()) spinning = true;
+  }
+
   function setKind(kind: Seal['kind']) {
     seal.kind = kind;
     if (kind === 'name' && !seal.chars) seal.chars = '永安';
@@ -174,8 +198,15 @@
 
   async function trySample() {
     const keep = seal.device;
-    // The sample nation from @eurth/profile, fetched only when asked for.
-    const { default: text } = await import('@eurth/profile/examples/calderwyn.eurth.json?raw');
+    // The sample nation (src/pages/sample/), fetched only when asked for.
+    let text = '';
+    try {
+      const response = await fetch('/sample/calderwyn.eurth.json');
+      if (response.ok) text = await response.text();
+    } catch {
+      // Offline, before the file was ever fetched.
+    }
+    if (!text) return toast('Calderwyn couldn’t be fetched just now. Try again once you’re online.');
     const result = parseProfile(text);
     if (!result.ok) return profileError(result.errors);
     loaded(result.profile);
@@ -462,6 +493,39 @@
       {:else}
         <p class="eu-help">Name seals are printed in red paste: cinnabar, ground in oil.</p>
       {/if}
+      {#if waxy}
+        <div class="amount">
+          <label class="eu-label" for="bubbles-range">Bubbles and wear</label>
+          <div class="amount-row">
+            <input
+              id="bubbles-range"
+              class="eu-range"
+              type="range"
+              min="0"
+              max={MAX_BUBBLES}
+              step="1"
+              value={seal.bubbles}
+              style:--fill="{seal.bubbles}%"
+              aria-describedby="bubbles-help"
+              bind:this={bubblesRange}
+              oninput={(e) => (seal.bubbles = keepInRange(Number(e.currentTarget.value), 0, MAX_BUBBLES).value)}
+            />
+            <input
+              class={['eu-input', 'amount-box', spinning && 'spinning']}
+              type="number"
+              min="0"
+              max={MAX_BUBBLES}
+              step="1"
+              inputmode="numeric"
+              value={seal.bubbles}
+              aria-label="Bubbles and wear, from 0 to {MAX_BUBBLES}"
+              onchange={(e) => typedBubbles(e.currentTarget)}
+              onanimationend={() => (spinning = false)}
+            />
+          </div>
+          <span class="eu-help" id="bubbles-help">0 is clean wax. Higher gives air bubbles in the wax and worn spots on the rims and letters, placed by the seed.</span>
+        </div>
+      {/if}
       {#if !waxy}
         <label class="eu-pill">
           <input type="checkbox" bind:checked={seal.worn} />
@@ -615,6 +679,36 @@
 
   .need-profile p {
     margin: 0;
+  }
+
+  .amount {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .amount-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .amount-box {
+    flex: none;
+    width: 5.5rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Nosrama's full tilt spin, once, when a typed number went past the limit (SEAL-09). */
+  .amount-box.spinning {
+    animation: amount-spin 0.6s cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+
+  @keyframes amount-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   .figure :global(svg) {

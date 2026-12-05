@@ -49,5 +49,7 @@ export function randomSeal(r: () => number = Math.random, seed: number = freshSe
     carve: pick(['relief', 'intaglio'], r),
     seed,
     onDocument: false,
+    // Last, so the picks above stay what they were for the same numbers.
+    bubbles: r() < 0.4 ? Math.round(10 + r() * 50) : 0,
   });
 }
