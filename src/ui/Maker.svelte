@@ -37,6 +37,7 @@
   import { SHAPES } from '../seal/shapes';
   import { INKS, WAXES } from '../seal/wax';
   import { press } from './press';
+  import SealPeek from './SealPeek.svelte';
   import { keepInRange, keptNote } from './range';
   import { MAX_BUBBLES } from '../seal/bubbles';
 
@@ -163,6 +164,16 @@
     if (!calm()) spinning = true;
   }
 
+  // SEAL-08: choose the seal (the animal) as the figure, and one pops up out of the water at the
+  // foot of the screen. Not for a seal that arrives in a link, only for one chosen here.
+  let peeking = $state(false);
+  let wasSeal = false;
+  $effect(() => {
+    const now = seal.kind !== 'name' && seal.device === 'charge' && seal.charge === 'seal';
+    if (ready && now && !wasSeal) peeking = true;
+    wasSeal = now;
+  });
+
   function setKind(kind: Seal['kind']) {
     seal.kind = kind;
     if (kind === 'name' && !seal.chars) seal.chars = '永安';
@@ -257,6 +268,10 @@
     return svgToPicture(picture.svg, { width: picture.width * 3, height: picture.height * 3 });
   };
 </script>
+
+{#if peeking}
+  <SealPeek onend={() => (peeking = false)} />
+{/if}
 
 <div class="maker">
   <form class="controls" onsubmit={(e) => e.preventDefault()}>
@@ -575,7 +590,7 @@
       {#if credit}
         {@const source = artCredits[seal.charge]}
         <p class="eu-help">
-          The {chargeInfo(seal.charge)?.name.toLowerCase()} is by {source?.author}, from <a href={source?.page}>Wikimedia Commons</a>{source?.licenceUrl ? ', under ' : ', '}{#if source?.licenceUrl}<a href={source.licenceUrl}>{source.licence}</a>{:else}{source?.licence}{/if}{source?.licence === 'Public domain' ? '' : ', recoloured'}. Every download names it.
+          The {chargeInfo(seal.charge)?.name.toLowerCase()} is by {source?.author.replace(/\.$/, '')}, from <a href={source?.page}>Wikimedia Commons</a>{source?.licenceUrl ? ', under ' : ', '}{#if source?.licenceUrl}<a href={source.licenceUrl}>{source.licence}</a>{:else}{source?.licence}{/if}{source?.licence === 'Public domain' ? '' : ', recoloured'}. Every download names it.
           {#if /SA/.test(source?.licence ?? '')}A picture made with it is under {source?.licence} too.{/if}
         </p>
       {/if}

@@ -21,6 +21,7 @@ import wolfArt from './wolf';
 import bearArt from './bear';
 import tridentArt from './trident';
 import swordsArt from './swords';
+import sealArt from './seal';
 import type { ChargeArt } from './types';
 
 /** Every drawing, by id: for the build, the tests and the maker. */
@@ -47,4 +48,5 @@ export const chargeArt: Readonly<Record<string, ChargeArt>> = {
   bear: bearArt,
   trident: tridentArt,
   swords: swordsArt,
+  seal: sealArt,
 };

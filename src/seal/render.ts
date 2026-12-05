@@ -79,7 +79,7 @@ export function creditLine(seal: Seal): string {
   const name = chargeInfo(seal.charge)?.name ?? 'Figure';
   const changed = credit.licence === 'Public domain' ? '' : ', recoloured';
   const sa = /SA/.test(credit.licence) ? ` This picture is ${credit.licence} too.` : '';
-  return `${name}: ${credit.author}, ${credit.licence}${changed}, from Wikimedia Commons.${sa}`;
+  return `${name}: ${credit.author.replace(/\.$/, '')}, ${credit.licence}${changed}, from Wikimedia Commons.${sa}`;
 }
 
 function markSvg(seal: Seal, l: Layout, colour: string): string {

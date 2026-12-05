@@ -26,6 +26,7 @@ export const CHARGES: readonly ChargeInfo[] = [
   { id: 'horse', name: 'Horse', words: "a horse's head", group: 'beasts' },
   { id: 'wolf', name: 'Wolf', words: "a wolf's head", group: 'beasts' },
   { id: 'bear', name: 'Bear', words: "a bear's head", group: 'beasts' },
+  { id: 'seal', name: 'Seal', words: 'a seal, the animal', group: 'beasts' },
   { id: 'tower', name: 'Tower', words: 'a tower', group: 'places' },
   { id: 'castle', name: 'Castle', words: 'a castle', group: 'places' },
   { id: 'ship', name: 'Ship', words: 'a ship under sail', group: 'places' },

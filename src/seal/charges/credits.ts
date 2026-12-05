@@ -25,4 +25,5 @@ export const artCredits: Readonly<Record<string, ArtCredit>> = {
   bear: {"title": "Bear-head - Delapouite - game-icons.svg", "page": "https://commons.wikimedia.org/wiki/File:Bear-head_-_Delapouite_-_game-icons.svg", "author": "Delapouite", "licence": "CC BY 3.0", "licenceUrl": "https://creativecommons.org/licenses/by/3.0"},
   trident: {"title": "Trident - Lorc - game-icons.svg", "page": "https://commons.wikimedia.org/wiki/File:Trident_-_Lorc_-_game-icons.svg", "author": "Lorc", "licence": "CC BY 3.0", "licenceUrl": "https://creativecommons.org/licenses/by/3.0"},
   swords: {"title": "Crossed-swords - Lorc - game-icons.svg", "page": "https://commons.wikimedia.org/wiki/File:Crossed-swords_-_Lorc_-_game-icons.svg", "author": "Lorc", "licence": "CC BY 3.0", "licenceUrl": "https://creativecommons.org/licenses/by/3.0"},
+  seal: {"title": "Kuivaniemi.vaakuna.svg", "page": "https://commons.wikimedia.org/wiki/File:Kuivaniemi.vaakuna.svg", "author": "User:Tomia; Original design by Kaj Kajander.", "licence": "Public domain", "licenceUrl": ""},
 };

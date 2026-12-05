@@ -28,8 +28,9 @@ These files are **not** under this repository's Apache 2.0 licence. Each keeps i
 | [Bear-head - Delapouite - game-icons.svg](https://commons.wikimedia.org/wiki/File:Bear-head_-_Delapouite_-_game-icons.svg) | Delapouite | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | the charge “bear” |
 | [Trident - Lorc - game-icons.svg](https://commons.wikimedia.org/wiki/File:Trident_-_Lorc_-_game-icons.svg) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | the charge “trident” |
 | [Crossed-swords - Lorc - game-icons.svg](https://commons.wikimedia.org/wiki/File:Crossed-swords_-_Lorc_-_game-icons.svg) | Lorc | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) | the charge “swords” |
+| [Kuivaniemi.vaakuna.svg](https://commons.wikimedia.org/wiki/File:Kuivaniemi.vaakuna.svg) | User:Tomia; Original design by Kaj Kajander. | Public domain | the charge “seal”: the seal only, not the arms’ field or wavy edge (added 5 December 2026) |
 
-The lion and the eagle are the same files Arms uses (eurth-org/eurth-arms, `art/commons/`), with the same credit. The game-icons.net silhouettes by Lorc and Delapouite are on Commons under CC BY 3.0. The star, the cross before the legend, the rims and the beads are plain shapes drawn in code.
+The seal is a true seal, as the arms of Kuivaniemi (Finland) have it: no ear flaps, unlike a sea lion. `tools/charges.py` takes only the seal from the file (`SKIP`) and crops to it (`CROP`). The lion and the eagle are the same files Arms uses (eurth-org/eurth-arms, `art/commons/`), with the same credit. The game-icons.net silhouettes by Lorc and Delapouite are on Commons under CC BY 3.0. The star, the cross before the legend, the rims and the beads are plain shapes drawn in code.
 
 ## What the licences ask
 

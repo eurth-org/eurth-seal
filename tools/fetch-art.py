@@ -4,7 +4,8 @@ Downloads the figurative art Seal draws with from Wikimedia Commons into art/com
 writes art/commons/sources.json: for every file, its page, its author and its licence exactly as
 Commons states them.
 
-    python3 tools/fetch-art.py
+    python3 tools/fetch-art.py           every file
+    python3 tools/fetch-art.py seal      only these ids; the others stay as they are
 
 Only public-domain files and files whose licence allows re-use and changes (CC0, CC BY, CC BY-SA)
 are kept; anything marked non-commercial (NC) or no-derivatives (ND), or with no licence at all,
@@ -50,6 +51,9 @@ FILES = {
     'bear': 'Bear-head - Delapouite - game-icons.svg',
     'trident': 'Trident - Lorc - game-icons.svg',
     'swords': 'Crossed-swords - Lorc - game-icons.svg',
+    # A true seal (no ear flaps), from the arms of Kuivaniemi, Finland: the seal only, not the
+    # shield's field or its wavy edge (tools/charges.py, SKIP).
+    'seal': 'Kuivaniemi.vaakuna.svg',
 }
 
 ALLOWED = re.compile(r'^(public domain|pd\b.*|cc0.*|cc by(-sa)? [0-9.]+.*)$', re.I)
@@ -75,8 +79,17 @@ def get(url):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only = sys.argv[1:]
+    unknown = [key for key in only if key not in FILES]
+    if unknown:
+        sys.exit('no such id: ' + ', '.join(unknown))
     sources = {}
+    if only:
+        with open(os.path.join(OUT, 'sources.json')) as f:
+            sources = json.load(f)
     for key, title in FILES.items():
+        if only and key not in only:
+            continue
         query = urllib.parse.urlencode({
             'action': 'query', 'format': 'json', 'titles': 'File:' + title,
             'prop': 'imageinfo', 'iiprop': 'url|extmetadata',
@@ -103,8 +116,9 @@ def main():
         }
         print(f'{key}: {title} ({sources[key]["author"]}, {licence})')
         time.sleep(1.5)
+    ordered = {key: sources[key] for key in FILES if key in sources}
     with open(os.path.join(OUT, 'sources.json'), 'w') as f:
-        json.dump(sources, f, indent=2, ensure_ascii=False)
+        json.dump(ordered, f, indent=2, ensure_ascii=False)
         f.write('\n')
 
 

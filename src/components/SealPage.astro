@@ -18,6 +18,7 @@ const out = (url: string): string => ref(url, site.host);
 const lion = artCredits.lion!;
 const eagle = artCredits.eagle!;
 const wax = artCredits.mark!;
+const seal = artCredits.seal!;
 ---
 
 <Page site={site} {...Astro.props}>
@@ -29,7 +30,8 @@ const wax = artCredits.mark!;
   </ThanksItem>
   <ThanksItem slot="thanks" icon={faPaw}>
     The lion is by <a href={out(lion.page)}>{lion.author}</a>, under <a href={out('https://creativecommons.org/licenses/by-sa/3.0/')}>{lion.licence}</a>, recoloured: a seal with the lion in it is under the same licence. The
-    eagle is <a href={out(eagle.page)}>{eagle.author}’s</a>, in the public domain. Both are the drawings Arms uses.
+    eagle is <a href={out(eagle.page)}>{eagle.author}’s</a>, in the public domain. Both are the drawings Arms uses. The seal, the animal, is from
+    <a href={out(seal.page)}>the arms of Kuivaniemi</a>, drawn by Tomia after Kaj Kajander’s design, in the public domain.
   </ThanksItem>
   <ThanksItem slot="thanks" icon={faFlag}>Seal takes after <a href={out('https://flag.eurth.org')} data-same-tab>Flagwright</a>, Eurth’s flag maker.</ThanksItem>
 </Page>

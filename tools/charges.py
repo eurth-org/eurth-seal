@@ -26,10 +26,21 @@ OUT = os.path.join(ROOT, 'src', 'seal', 'charges')
 # What each colour in the source drawings is.
 ROLES = {
     '#f8de00': '%B', '#f8c300': '%B', '#fcdd09': '%B', '#ffff00': '%B',
-    '#ffffff': '%W', '#fff': '%W',
+    '#ffffff': '%W', '#fff': '%W', 'white': '%W',
+    # The seal of Kuivaniemi: blue, with its inner lines in a darker blue.
+    '#0057f0': '%B', '#003399': '%K',
     '#ff2a2a': '%T', '#ff0000': '%T', '#f00': '%T',
     '#000000': '%K', '#000': '%K',
 }
+
+# Parts of a source file that are not the figure: the field and the wavy edge of the arms the
+# seal comes from. Left out by id.
+SKIP = {
+    'seal': {'path1937', 'path1937_0', 'path1937_1'},
+}
+
+# Figures that don't fill their file are cropped to their ink, as the silhouettes are.
+CROP = {'seal'}
 
 NUMBER = re.compile(r'-\d*\.\d{3,}(?:e-?\d+)?|(?<![0-9.\-])\d*\.\d{3,}(?:e-?\d+)?')
 TRANSFORM = re.compile(r'^[\sa-zA-Z0-9.,()\-+e]*$')
@@ -67,15 +78,17 @@ def clean_d(d):
     return d
 
 
-def convert(element, inherited, warnings, silhouette):
+def convert(element, inherited, warnings, silhouette, skip=frozenset()):
     tag = element.tag.split('}')[-1]
+    if element.get('id') in skip:
+        return ''
     style = dict(inherited)
     own = style_of(element)
     for key in ('fill', 'stroke', 'stroke-width'):
         if key in own:
             style[key] = own[key]
     if tag in ('svg', 'g'):
-        inner = ''.join(convert(child, style, warnings, silhouette) for child in element)
+        inner = ''.join(convert(child, style, warnings, silhouette, skip) for child in element)
         transform = element.get('transform') if tag == 'g' else None
         if not inner:
             return ''
@@ -85,9 +98,18 @@ def convert(element, inherited, warnings, silhouette):
                 return inner
             return '<g transform="%s">%s</g>' % (re.sub(r'\s+', ' ', transform.strip()), inner)
         return inner
-    if tag != 'path':
+    if tag == 'polygon':
+        # A polygon is a closed path through its points.
+        points = re.findall(r'-?\d*\.?\d+(?:e-?\d+)?', element.get('points') or '')
+        if len(points) < 6:
+            return ''
+        pairs = ['%s %s' % (points[i], points[i + 1]) for i in range(0, len(points) - 1, 2)]
+        raw = 'M' + 'L'.join(pairs) + 'Z'
+    elif tag == 'path':
+        raw = element.get('d')
+    else:
         return ''
-    d = clean_d(element.get('d'))
+    d = clean_d(raw)
     if not d:
         return ''
     attributes = ' d="%s"' % d
@@ -192,14 +214,17 @@ def main():
             sys.exit('not an SVG: ' + source['file'])
         silhouette = 'game-icons' in source['file']
         warnings = []
-        body = convert(root, {}, warnings, silhouette)
+        body = convert(root, {}, warnings, silhouette, SKIP.get(key, frozenset()))
         w, h = size_of(root)
         if "'" in body or '\\' in body or '<script' in body or not body:
             sys.exit('unsafe or empty output for ' + source['file'])
         credit = {k: source[k] for k in ('title', 'page', 'author', 'licence', 'licenceUrl')}
-        if silhouette:
-            d = re.search(r' d="([^"]+)"', body).group(1)
-            x0, y0, x1, y1 = ink_box(d)
+        if silhouette or key in CROP:
+            if key in CROP and 'transform=' in body:
+                sys.exit('cannot crop a figure with transforms: ' + source['file'])
+            boxes = [ink_box(d) for d in re.findall(r' d="([^"]+)"', body)]
+            x0, y0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+            x1, y1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
             box = '[%s, %s, %s, %s]' % (tidy(max(0, x0)), tidy(max(0, y0)), tidy(min(w, x1)), tidy(min(h, y1)))
         else:
             box = '[0, 0, %s, %s]' % (tidy(w), tidy(h))
