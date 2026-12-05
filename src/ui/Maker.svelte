@@ -629,7 +629,7 @@
     grid-template-rows: auto 1fr;
     grid-template-areas:
       'controls stage'
-      'controls result';
+      'result stage';
     column-gap: var(--space-6);
     row-gap: var(--space-4);
     align-items: start;
@@ -659,6 +659,22 @@
 
   .press-note {
     flex: 1 1 8rem;
+  }
+
+  /* On a wide screen the seal stays beside the settings as they scroll by, the downloads and
+     exports following the settings on the left. Not on a short screen (WCAG 1.4.10). */
+  @media (min-width: 801px) and (min-height: 560px) {
+    .stage {
+      position: sticky;
+      top: calc(var(--eu-sticky-top, 0px) + var(--space-4));
+      align-self: start;
+    }
+
+    .stage .seal :global(svg) {
+      width: auto;
+      max-width: 100%;
+      max-height: calc(100vh - var(--eu-sticky-top, 0px) - 10rem);
+    }
   }
 
   /* Folding is for a phone, where the seal stays at the top of the screen. */
