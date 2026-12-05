@@ -2,8 +2,8 @@
   /*
    * SEAL-08, the easter egg: choose the seal (the animal) as the figure, and at the foot of the
    * screen a small oval of water opens and stretches wide, a seal comes up out of it, squinting,
-   * looks about, and dips under again; the water closes in a few ripples and is gone. A short
-   * bark plays if sound is on.
+   * looks about, and dips under again; the water closes in a few ripples and is gone. If sound
+   * is on, it barks: Stijn's own voice, recorded for Seal (the original is in art/sounds).
    *
    * The seal here is drawn from the front, at Stijn's request (5 December 2026): the figure in
    * the library is a heraldic seal in profile, and this one should look you in the face. Its
@@ -11,8 +11,9 @@
    * Flat, no flashing, nothing to press, hidden from screen readers. For reduced motion the
    * seal shows still, above the water, for a moment.
    */
-  import { calm, playTones } from '@eurth/style';
+  import { calm, soundOn } from '@eurth/style';
   import { onMount } from 'svelte';
+  import bark from '../assets/seal-bark.mp3?url';
 
   let { onend }: { onend: () => void } = $props();
 
@@ -46,18 +47,13 @@
   ] as const;
 
   onMount(() => {
-    // A short, low bark when the seal is up: two notes, the second a little lower. Silent unless
-    // sound is on.
-    const up = still ? 0 : 1.1;
-    playTones(
-      [
-        [262, up, 0.12],
-        [524, up, 0.04],
-        [233, up + 0.17, 0.12],
-        [466, up + 0.17, 0.04],
-      ],
-      { length: 0.13, cutoff: 1400 },
-    );
+    // The bark starts on the same click that chose the seal (Safari plays sound only then), and
+    // the file opens with a second of quiet, so it is heard just as the seal is up. Standing
+    // still, the seal is up at once: skip the quiet. Silent unless sound is on.
+    if (soundOn()) {
+      const voice = new Audio(still ? `${bark}#t=1` : bark);
+      voice.play().catch(() => {});
+    }
     if (still) {
       const timer = setTimeout(onend, 2600);
       return () => clearTimeout(timer);
